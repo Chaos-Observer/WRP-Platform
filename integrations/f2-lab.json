@@ -1,0 +1,9 @@
+{
+  "schema": "wrp-platform-lab/1",
+  "profile": "F2",
+  "production": false,
+  "kit": "6bde5ff567105b3e3d2b746f84322e3368d76c1edeba7f44fcb66fc200d0045b",
+  "evidence": "ea800b4444fffd440ed8ec2fead600b4ade505027f3fc4b6d0c24b42073bc0a9",
+  "exporter": "ad85fff0363d23e92086028a4d0d43a6767658b33910331cd48ab10ccd149a89",
+  "root": "604186e68dc801ef8baa34d3c9d12970c90ba2c8fa46bb13fe0cb7c3721250aa"
+}

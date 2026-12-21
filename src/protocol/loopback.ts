@@ -1,0 +1,37 @@
+// One user-selected local companion. The capability never leaves this object.
+export class LoopbackTransport {
+  readonly base: string
+  private readonly capability: string
+  private readonly fetcher: typeof fetch
+  constructor(base: string, capability: string, fetcher: typeof fetch = fetch) {
+    const url = new URL(base)
+    if (url.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(url.hostname) || !url.port || url.pathname !== '/' || url.search || url.hash || url.username || url.password) throw new Error('Companion must use a numeric loopback HTTP origin')
+    if (!/^[0-9a-f]{64}$/.test(capability)) throw new Error('Invalid companion session capability')
+    this.base = url.origin
+    this.capability = capability
+    this.fetcher = fetcher.bind(globalThis)
+  }
+  async read(path: '/session' | '/request', body?: string): Promise<unknown> {
+    const response = await this.fetcher(this.base + path, { method: body === undefined ? 'GET' : 'POST',
+      headers: { Authorization: `Bearer ${this.capability}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      body, credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) })
+    if (!response.ok) throw new Error(`Companion request failed (${response.status})`)
+    const reader = response.body?.getReader()
+    if (!reader) throw new Error('Missing companion response')
+    const chunks: Uint8Array[] = []
+    let length = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        length += value.byteLength
+        if (length > 262144) { await reader.cancel(); throw new Error('Companion response exceeds budget') }
+        chunks.push(value)
+      }
+    } finally { reader.releaseLock() }
+    const bytes = new Uint8Array(length)
+    let offset = 0
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+  }
+}

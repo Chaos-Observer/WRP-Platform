@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>区域 A · 交互回放 | WRP</title>
+  <link rel="stylesheet" href="replay.css">
+  <script type="application/json" id="trace">{"config":"ec85951c8cba535603717a11bbbffb88197d28ae156f6ca7ccd4a044689f1116","finalRoot":"604186e68dc801ef8baa34d3c9d12970c90ba2c8fa46bb13fe0cb7c3721250aa","region":"A","schema":"wrp.f2.projection/1","snapshots":[{"alive":[true,true,true],"budget":2,"closed":0,"entries":0,"operations":[],"owners":[-1,-1,-1],"revoked":false,"root":"8dd100a7851376933d59f2c3e36574b834db91cdd843b9651ab5a99512de4f84","signers":[0,1],"term":"1"},{"alive":[true,true,true],"budget":2,"closed":0,"entries":1,"operations":[{"action":"take","actor":0,"id":"1","status":"ADMITTED","target":0,"tick":1}],"owners":[-1,-1,-1],"revoked":false,"root":"78c0ca2f11072642e990ecaf1dd467c4c208cdfeda313cdc33003dc17f03b0c4","signers":[0,1],"term":"1"},{"alive":[true,true,true],"budget":2,"closed":0,"entries":2,"operations":[{"action":"take","actor":0,"id":"1","status":"ADMITTED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"ADMITTED","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"ADMITTED","target":0,"tick":1}],"owners":[-1,-1,-1],"revoked":false,"root":"e6045f3fb33020f5aae62dc1ce1c2b94359a84a62d4ee23d3d1cef2d13fdeb99","signers":[1,2],"term":"2"},{"alive":[true,true,true],"budget":1,"closed":1,"entries":3,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1}],"owners":[0,-1,-1],"revoked":false,"root":"7c4a47c51f70a986363ebbfbaa7c8af11be49347cb8f0ffa6b07f4c527bdd6de","signers":[1,2],"term":"2"},{"alive":[true,true,true],"budget":1,"closed":1,"entries":4,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":1,"id":"2","status":"ADMITTED","target":1,"tick":2},{"action":"take","actor":2,"id":"2","status":"ADMITTED","target":1,"tick":2}],"owners":[0,-1,-1],"revoked":false,"root":"c08073054771282d900e83d7ed10b7344615b7c93f01a69acbaf4cf4e8b8b5f1","signers":[1,2],"term":"2"},{"alive":[true,true,true],"budget":1,"closed":1,"entries":5,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":1,"id":"2","status":"ADMITTED","target":1,"tick":2},{"action":"take","actor":2,"id":"2","status":"ADMITTED","target":1,"tick":2},{"action":"revoke","actor":3,"id":"1","status":"ADMITTED","target":1,"tick":2}],"owners":[0,-1,-1],"revoked":false,"root":"f04f68bf67575040176d4501a2cda35aee9f97002e401b4eb416b77be49c8358","signers":[1,2],"term":"2"},{"alive":[true,true,true],"budget":0,"closed":2,"entries":6,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"revoke","actor":3,"id":"1","status":"REVOKED","target":1,"tick":2},{"action":"take","actor":1,"id":"2","status":"DENIED","target":1,"tick":2},{"action":"take","actor":2,"id":"2","status":"ACQUIRED","target":1,"tick":2}],"owners":[0,2,-1],"revoked":true,"root":"b64b709fc3c4060b04802a244957c5f328df6aab4be0d19744f48f950337e8e0","signers":[1,2],"term":"2"},{"alive":[true,true,true],"budget":0,"closed":2,"entries":6,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"revoke","actor":3,"id":"1","status":"REVOKED","target":1,"tick":2},{"action":"take","actor":1,"id":"2","status":"DENIED","target":1,"tick":2},{"action":"take","actor":2,"id":"2","status":"ACQUIRED","target":1,"tick":2}],"owners":[0,2,-1],"revoked":true,"root":"b64b709fc3c4060b04802a244957c5f328df6aab4be0d19744f48f950337e8e0","signers":[0,1,2],"term":"3"},{"alive":[true,true,true],"budget":0,"closed":2,"entries":7,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"revoke","actor":3,"id":"1","status":"REVOKED","target":1,"tick":2},{"action":"take","actor":1,"id":"2","status":"DENIED","target":1,"tick":2},{"action":"take","actor":2,"id":"2","status":"ACQUIRED","target":1,"tick":2},{"action":"shoot","actor":0,"id":"2","status":"ADMITTED","target":2,"tick":3},{"action":"shoot","actor":2,"id":"3","status":"ADMITTED","target":0,"tick":3}],"owners":[0,2,-1],"revoked":true,"root":"7efa38907c1923d57f8503f505c4fb39f0bda671707d881339249169f5415ed8","signers":[0,1,2],"term":"3"},{"alive":[false,true,false],"budget":0,"closed":3,"entries":8,"operations":[{"action":"take","actor":0,"id":"1","status":"ACQUIRED","target":0,"tick":1},{"action":"take","actor":1,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"take","actor":2,"id":"1","status":"TAKEN","target":0,"tick":1},{"action":"revoke","actor":3,"id":"1","status":"REVOKED","target":1,"tick":2},{"action":"take","actor":1,"id":"2","status":"DENIED","target":1,"tick":2},{"action":"take","actor":2,"id":"2","status":"ACQUIRED","target":1,"tick":2},{"action":"shoot","actor":2,"id":"3","status":"HIT","target":0,"tick":3},{"action":"shoot","actor":0,"id":"2","status":"HIT","target":2,"tick":3}],"owners":[0,2,-1],"revoked":true,"root":"604186e68dc801ef8baa34d3c9d12970c90ba2c8fa46bb13fe0cb7c3721250aa","signers":[0,1,2],"term":"3"}]}</script>
+  <script defer src="replay.js"></script>
+</head>
+<body>
+<header><nav>
+  <b class="brand"><svg viewBox="0 0 42 38" width="38" height="36" aria-hidden="true">
+  <circle cx="21" cy="19" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/>
+  <ellipse cx="21" cy="19" rx="21" ry="6.8" transform="rotate(-32 21 19)" fill="none" stroke="currentColor" stroke-width="2.4"/>
+  <circle cx="32" cy="6" r="3.5" fill="#138275"/></svg>WRP</b>
+  <span class="division">运行记录</span>
+  <span class="profile">F2 &nbsp; / &nbsp; 三机实验</span>
+  <button id="proof" disabled>查看证书 <span aria-hidden="true">↗</span></button>
+</nav></header>
+<main>
+  <div class="headline"><div><p class="eyebrow">WORLD RUNTIME PROTOCOL</p><h1>区域 A · 交互回放</h1></div>
+  <span class="tag">只读回放</span></div>
+  <p id="error" role="alert">无法载入回放。请检查数据完整性和构建记录。</p>
+  <noscript>需要开启 JavaScript 查看此离线记录。</noscript>
+  <div id="app" hidden>
+    <section class="timeline" aria-label="证书时间线">
+      <div class="controls">
+        <button id="previous" aria-label="上一步">‹</button>
+        <button id="play">播放</button>
+        <button id="next" aria-label="下一步">›</button>
+      </div>
+      <div class="steps" role="group" aria-label="选择证书"></div>
+      <output id="count"></output>
+    </section>
+    <div class="grid">
+      <div class="left">
+        <section class="orbit" aria-label="见证投票示意图">
+          <canvas width="1280" height="720" aria-hidden="true"></canvas>
+          <div class="hud"><span>见证网络</span><span id="quorum"></span></div>
+          <div class="node n0">见证 0</div><div class="node n1">见证 1</div><div class="node n2">见证 2</div>
+          <div class="hud bottom"><span id="term"></span><span id="entries"></span></div>
+        </section>
+        <section class="caption" aria-live="polite">
+          <h2 id="story"></h2><p id="detail"></p>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="line"><h2>世界状态</h2><small id="frame"></small></div>
+        <dl><div><dt>剩余额度</dt><dd id="budget"></dd></div>
+        <div><dt>待裁决</dt><dd id="pending"></dd></div>
+        <div><dt>AI 权限</dt><dd id="permission"></dd></div></dl>
+        <h3>物品归属</h3><div id="items"></div>
+        <div class="line"><h3>操作回执</h3>
+          <select aria-label="按参与者筛选" id="actor">
+            <option value="all">全部参与者</option><option value="0">玩家 0</option>
+            <option value="1">AI 代理</option><option value="2">玩家 2</option><option value="3">授权者</option>
+          </select>
+        </div>
+        <div id="rows"></div>
+      </section>
+    </div>
+    <footer>数据来自 WRP 三机签名实验。星球与轨道仅示意投票关系，节点未签署本份证书时以灰色显示。</footer>
+  </div>
+</main>
+<dialog aria-labelledby="dialog-title">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2 id="dialog-title">多数证书</h2>
+  <p id="signers"></p><h3>本步历史根</h3><code id="root"></code>
+  <h3>见证组配置摘要</h3><code id="config"></code>
+  <p>构建时已核验签名和最终历史根。此页面展示静态结果，无法证明当前在线状态。请用原始证据独立复核。</p>
+</dialog>
+</body></html>

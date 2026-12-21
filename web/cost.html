@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'">
+<title>归档复核耗时 · WRP</title>
+<link rel="stylesheet" href="cost.css">
+<script defer src="cost-data.js"></script><script defer src="cost.js"></script>
+</head><body>
+<header><nav><b>WRP</b>　 /　 运行实验 <a href="index.html">交互回放 ↗</a></nav></header>
+<main><small>FS1-R12　 /　 本机基准测试</small>
+<h1>归档复核耗时</h1>
+<p>同一份归档，两种完整复核方式。选择封存段数，查看每组七次测量的中位数和原始样本。</p>
+<section><div id="sizes" role="group" aria-label="封存段数"></div>
+<div id="panel" aria-live="polite">
+<div class="metrics"><div>耗时降幅<strong id="saving"></strong></div><div>节省时间<strong id="delta"></strong></div><div>归档文件<strong id="disk"></strong></div></div>
+<svg viewBox="0 0 620 146" role="img" aria-label="两种复核方式的耗时对比">
+<text x="0" y="25">原始路径</text><text id="old" x="618" y="25" text-anchor="end"></text>
+<rect x="0" y="37" width="620" height="19" rx="5" fill="#8499ad"/>
+<text x="0" y="101">单次验签</text><text id="now" x="618" y="101" text-anchor="end"></text>
+<rect id="bar" x="0" y="113" height="19" rx="5" fill="#007567"/>
+</svg>
+<details><summary>七轮样本 · 毫秒</summary><table><thead><tr><th>轮次</th><th>原始路径</th><th>单次验签</th></tr></thead><tbody></tbody></table></details>
+</div></section>
+<h2>如何读这组数据</h2>
+<p id="env"></p><p>每个封存段包含接收、关闭和封存三条记录。单次验签路径在同一事务内复用封存头的验签结果，仍逐段重放历史。测量不包含网络往返与节点选举。</p>
+</main></body></html>

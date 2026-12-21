@@ -1,0 +1,18 @@
+.reef-view{position:relative;background:radial-gradient(ellipse at center,#24757a,#113d5c)}
+.reef-view svg,.reef-mount{display:block;width:100%;height:100%;position:absolute;inset:0}
+.reef-mount canvas{touch-action:none;cursor:grab}
+.reef-switch{position:absolute;right:14px;top:16px;background:#102033de;border:1px solid #d7ebf777;color:white;padding:10px 13px;border-radius:8px;cursor:pointer}
+.reef .quest-panel{min-width:0;gap:8px}
+.reef .quest-panel h1{font-size:25px}
+.reef .quest-panel b,.reef-site,.reef label,.reef .content-result p{font-size:13px;line-height:1.6}
+.reef-site,.reef-tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.reef-site{padding-block:6px;border-bottom:1px solid #96b5bf22}
+.reef-site small{display:block;color:#94abbb}
+.reef-tools{justify-content:flex-start;flex-wrap:wrap;align-items:flex-end}
+.reef label{display:grid;gap:6px;min-width:0;color:#cbd9e4}
+.reef input{width:100%;min-width:0;padding:9px;border:1px solid #405071;background:#0b1221;color:#e1ecf8;border-radius:6px}
+.reef button:disabled{cursor:default}
+.reef code,.content-result li,.content-result h3,.content-studio [role=status]{overflow-wrap:anywhere}
+.reef .content-result{margin-bottom:14px}
+.card-pelagos .world-art{background:radial-gradient(ellipse at 60% 44%,#3d9976 0%,#217583 38%,#092042 81%)}
+.card-pelagos .planet{background:radial-gradient(circle at 30% 26%,#d6f5df,#3ba8a8 50%,#163f65);color:white}

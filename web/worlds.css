@@ -1,0 +1,17 @@
+[hidden]{display:none!important}
+#login label{display:block;margin:16px 0}
+input{display:block;margin:5px 0;width:100%;height:42px;border:1px solid var(--line);background:#0b1422;color:white;border-radius:8px;padding:10px;font:inherit}
+.rowButtons{display:flex;gap:10px;margin:15px 0}
+.rowButtons button{flex:1;padding:12px 5px;font-weight:bold}
+.rowButtons button:last-child{background:var(--gold);color:#201810}
+.rowButtons button:last-child:hover{background:#ffd095}
+#notice{color:var(--gold);padding:0 8px;overflow-wrap:anywhere}
+#key{display:block;overflow-wrap:anywhere;margin-bottom:20px}
+h2 button{margin-left:auto;font-size:13px}
+#inventory{margin-bottom:10px}
+#inventory button{margin:3px 4px 3px 0;color:var(--green)}
+#profile h2:last-of-type{margin-top:20px}
+#pending{margin-top:18px;color:var(--green)}
+.hero{min-height:330px}
+#story p{border-bottom:1px solid var(--line);padding:6px 0}
+@media(max-width:540px){.hero{min-height:230px}}

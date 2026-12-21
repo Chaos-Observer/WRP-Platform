@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>区域 A · 实时观察 | WRP</title>
+  <link rel="stylesheet" href="/replay.css">
+  <link rel="stylesheet" href="/observe.css">
+  <script defer src="/observe.js"></script>
+</head>
+<body>
+<header><nav>
+  <b class="brand"><svg viewBox="0 0 42 38" width="38" height="36" aria-hidden="true">
+    <circle cx="21" cy="19" r="13" fill="none" stroke="currentColor" stroke-width="2.6"/>
+    <ellipse cx="21" cy="19" rx="21" ry="6.8" transform="rotate(-32 21 19)" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="32" cy="6" r="3.5" fill="#138275"/></svg>WRP</b>
+  <span class="division">实时观察</span>
+  <span class="profile">F2-R1 &nbsp; / &nbsp; IPv6 回环</span>
+  <button id="pause">暂停读取</button>
+</nav></header>
+<main>
+  <div class="headline"><div><p class="eyebrow">WORLD RUNTIME PROTOCOL</p><h1>区域 A · 状态观察</h1></div>
+    <span class="tag">本机实验</span></div>
+  <section class="health" aria-label="读取状态">
+    <strong id="status" role="status">等待网关</strong>
+    <span id="checked">尚未核验</span><span id="advanced">尚无新记录</span>
+  </section>
+  <p id="warning" role="alert" hidden></p>
+  <div class="grid" id="panels" hidden>
+    <section class="left">
+      <div class="network">
+        <div class="line"><h2>最近一次多数确认</h2><span id="signers"></span></div>
+        <div class="nodes"></div>
+        <div id="metrics"></div>
+        <small>历史根</small><code id="root"></code>
+      </div>
+      <div class="caption"><h2>物品归属</h2><div id="items"></div>
+        <h3>参与者</h3><div id="players"></div></div>
+    </section>
+    <section class="panel">
+      <div class="line"><h2>世界状态</h2><small id="term"></small></div>
+      <dl><div><dt>剩余额度</dt><dd id="budget"></dd></div>
+      <div><dt>待裁决</dt><dd id="pending"></dd></div>
+      <div><dt>AI 权限</dt><dd id="permission"></dd></div></dl>
+      <div class="line"><h3>操作回执</h3>
+        <select aria-label="按参与者筛选" id="actor">
+          <option value="all">全部参与者</option><option value="0">玩家 0</option>
+          <option value="1">AI 代理</option><option value="2">玩家 2</option><option value="3">授权者</option>
+        </select></div>
+      <div id="rows"></div>
+    </section>
+  </div>
+  <footer>三个本地见证库独立投票。灰色表示未签署本份证书。最近核验时间只表示网关读取成功，无法证明所有节点当前在线。</footer>
+</main></body></html>

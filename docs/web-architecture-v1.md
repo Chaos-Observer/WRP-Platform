@@ -1,0 +1,52 @@
+# WRP Platform Web architecture baseline
+
+## Why this stack
+
+The browser product uses React 19, TypeScript strict mode, Vite, React Router, TanStack Query and Zod. Three.js is isolated to the world route and loaded only when requested. This provides a small static shell for discovery and account workflows, strong API boundary typing, asynchronous cache and retry control, and an optional 3D renderer. The current first-party site is a client-rendered application. Static documentation or public world summaries may be generated separately for search discovery after their node-sourced provenance contract is defined.
+
+The initial interaction supports WebGL with a 2D interface fallback. WebGPU can be evaluated as an enhancement once browser support, asset budgets and accessible fallbacks are tested. WebGPU is never required for WRP protocol access. The interface honors reduced motion and caps renderer pixel ratio to reduce GPU use.
+
+Dependencies are pinned by `pnpm-lock.yaml`. The esbuild package is the only currently approved dependency build script. Update dependencies through review, rebuild the lockfile, run vulnerability and license checks, and verify the artifact from a clean installation before public release. Google Fonts are not fetched at runtime. System fallback fonts preserve private and offline operation.
+
+## Application layers
+
+1. The shell owns navigation, account-independent public routes, error boundaries and accessible global controls.
+2. Product modules own discovery, account, community, messaging, creator and world interactions.
+3. Typed clients own transport, version negotiation, request identifiers, authentication renewal and response validation.
+4. Renderer adapters receive validated, scoped projections and submit operation intents through node clients.
+5. Independent WRP nodes own identity, community, message relay, asset and world state according to each selected runtime profile.
+
+The portal does not hold the authoritative database. A user enters a node endpoint they trust. A node endpoint describes its supported protocol versions, identity, capabilities, limits, content policy and transport. The client pins the observed operator identity after user review. It cannot silently choose a replacement endpoint or treat a failed call as permission to retry a state-changing request under a new identity.
+
+## API client contract
+
+Before implementing live modules, define a versioned HTTPS API with a discovery document and OpenAPI contract. Validate all request and response payloads at runtime with generated Zod schemas or equivalent generated validators. Reserve WebTransport and HTTP/3 for negotiated node profiles. Use authenticated WebSocket over TLS as a browser fallback where needed. Both transports carry the same signed operation envelope, stable operation identifier and authority-scope revision.
+
+Every state-changing response has one of four outcomes: committed with a verifiable decision, rejected with a typed reason, pending at the named authority, or unknown because the client cannot prove either completion or rejection. Retry uses the identical operation key and payload. A stale revision requires refresh and a user-visible new intent. Authentication, authorization, operation commitment and response transport status remain separate facts.
+
+Route modules may read public immutable records without login. User data is requested only after explicit endpoint selection and the minimum required capability is granted. No long-lived private keys or bearer credentials are stored in localStorage, URLs, analytics, referrers, or logs. Origin-wide cookies are not sent to untrusted node hosts. Credential handling is an independent reviewed module.
+
+## Content and rendering safety
+
+Creator content is data. The platform origin never executes creator JavaScript or shaders. Content references include immutable digests, declared media types, byte limits, compatibility profiles and origin policy. Geometry and images use typed parsers and bounded decompression. If a future runtime supports behavior scripts, they execute in a separate origin or sandbox with a capability manifest and CPU, memory, network and time limits.
+
+Three.js rendering is not authority. Rendered locations can be cosmetic predictions. Interactions that affect inventory, mission completion, access or world economy require an authenticated intent and an observable runtime decision. The current Helios page intentionally uses local state only and explains that limitation.
+
+## Accessibility, performance and resilience
+
+- Keep headings, focus order and action labels semantic. The critical world task remains operable with keyboard and text.
+- Offer reduced motion and avoid animation that communicates transaction completion.
+- Load the world renderer asynchronously and cap the device pixel ratio. Provide a text or 2D task view if WebGL initialization fails.
+- Fetch region packages by bounded manifest and immutable content hash. Expose stale snapshots, offline drafts and unresolved writes explicitly.
+- Cache only public immutable assets. Do not background-submit an offline intent whose prior decision is unknown.
+- Measure cold load, JS transfer, time to task, frame-time percentiles, GPU memory, low-end mobile behavior, reconnect and unknown-operation recovery.
+
+## First-release implementation status
+
+The repository has a TypeScript application shell with discovery, directory preview, community, inbox, creator, account connection and Helios playable prototype routes. Three UI contract tests verify honest preview and capability messaging. A production build succeeds and lazily splits the Three.js world route. No authenticated node contract currently powers these screens. Directory entries are illustrative, connection checks are not implemented, and community, messaging and creator routes are design shells. The Helios scene has a procedural-looking Three.js planet and a local sample-gathering interaction, with no network players, persistence, multiplayer authority, real planet generator, assets, AI agent, or shared inventory. These screens are useful product work and test surfaces. They do not make a deployable distributed service.
+
+## 社交副本接入方案
+
+浏览器只访问用户本机伴随程序。由 Rust 核验目标证书、域、主体、应用版本、授权摘要，向已登记目标并发发起只读探测。一次操作最多发送一次业务写入。网页禁用自动业务重试，断线后按原键查询，找不到时继续保留。严格区分单宿主与复制组的会话描述，跨策略禁止恢复旧操作。会话口令不写入存储。待确认数据仅限同标签页的合成测试信封。
+
+验收使用两套浏览器上下文和独立客户端。覆盖同意、丢确认、主进程退出、刷新恢复、屏蔽、群撤权、关闭门户后原生查询。生产私信仍需设备身份、密钥管理、端到端加密和安全保留策略。

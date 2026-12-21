@@ -1,0 +1,14 @@
+{
+  "schema": "wrp-platform-upstream-record/1",
+  "upstream": "https://github.com/Chaos-Observer/WRP.git",
+  "reviewed_revision": "2fcc4ad060b4a4d8ca2b7d904a27db1be89bfec3",
+  "revision_role": "review baseline only",
+  "protocol_release": null,
+  "adopted_components": [],
+  "production_dependency": false,
+  "known_review_notes": [
+    "The upstream README describes a substantial Rust implementation and reference experiments.",
+    "The upstream README explicitly identifies public-network discovery and relay behavior as unimplemented or unverified.",
+    "Assess each component, dependency license, normative profile, security assumptions, and evidence before adoption."
+  ]
+}

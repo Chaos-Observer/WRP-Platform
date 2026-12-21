@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WRP · 星港</title>
+<link rel="stylesheet" href="/live.css"><link rel="stylesheet" href="/worlds.css">
+<link rel="icon" href="/orbit.svg"><script defer src="/app.js"></script><script type="module" src="/scene.js"></script>
+<header><div><strong><i></i> WRP <b>星港</b></strong><span id="mode">双世界</span><button id="logout" hidden>退出</button></div></header>
+<main><section class="world">
+<div class="hero"><canvas id="space" aria-label="拖动旋转场景"></canvas>
+<small id="sector">ORBITAL STATION　/　01</small><h1 id="title">曙光轨道站</h1>
+<p>拖动旋转场景，点选晶体。<br>滚轮缩放，方向键移动视角。</p>
+<div class="stats"><div>已结算帧<strong id="tick">—</strong></div><div>剩余配额<strong id="budget">—</strong></div></div></div>
+<div class="controls">
+<div id="intro"><h2>一份身份，两个世界</h2><p>在轨道站申请资源，带着物品前往暮海环城。另一位探索者可以留在原地，和你同时行动。</p></div>
+<div id="play" hidden>
+<h2>采集目标 <button id="switch">前往暮海环城</button></h2>
+<div class="grid" id="items"></div>
+<p id="pending"></p>
+<div class="rowButtons"><button id="queue">登记申请</button><button id="settle">结算本帧</button></div>
+<p>每人每帧可申请一件，结算同时处理所有已登记请求。</p>
+</div></div></section>
+<aside>
+<section id="login"><h2>进入星港</h2>
+<form><label>账户名<input id="name" required maxlength="24" autocomplete="username" placeholder="中文、字母或数字"></label>
+<label>口令<input id="password" type="password" required minlength="10" maxlength="128" autocomplete="current-password" placeholder="至少 10 个字符"></label>
+<div class="rowButtons"><button id="register" value="register">创建账户</button><button id="signin" value="login">登录</button></div></form>
+<p>本机实验最多 3 位探索者。首次进入请创建账户。</p></section>
+<section id="profile" hidden><h2 id="identity"></h2><code id="key"></code><h2>随身物品</h2><div id="inventory"></div>
+<p>转移完成后，在另一个世界登录同一账户即可使用。</p>
+<h2>采集代理 <button id="grant">授权 1 帧</button></h2><p id="policy"></p></section>
+<section id="history" hidden><h2>世界日志 <button id="export">导出签名记录</button></h2><div id="story"></div></section>
+<div id="notice" role="status"></div>
+</aside></main><footer>WRP · 星港实验　/　每个世界最多 20 帧，物品归属由结算结果决定</footer></html>

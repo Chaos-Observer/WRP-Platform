@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曙光轨道站 · WRP Live</title>
+<link rel="stylesheet" href="/live.css"><link rel="icon" href="/orbit.svg">
+<script defer src="/live.js"></script>
+<script type="module" src="/scene.js"></script>
+<header><div><strong><i></i> WRP <b>LIVE</b></strong><span>世界运行实验室</span><button id="world">切换世界</button><button id="reset">↺　新开一局</button></div></header>
+<main>
+<section class="world">
+<div class="hero"><canvas id="space" aria-label="拖动旋转，点击晶体选择目标"></canvas><small>ORBITAL STATION　/　01</small><h1 id="title">曙光轨道站</h1>
+<p>三名探索者，两份采集配额。<br>拖动旋转视角，点选晶体。</p>
+<div class="stats"><div>已结算帧<strong id="tick">—</strong></div><div>剩余配额<strong id="budget">—</strong></div></div></div>
+<div class="controls">
+<h2>选择资源 <small>01 / 02</small></h2>
+<div id="items" class="grid"></div>
+<h2>同帧申请者 <small>02 / 02　可多选</small></h2>
+<div id="actors" class="grid"></div>
+<label><input type="checkbox" id="revoke"> <span id="policy">本帧优先撤销凛的采集权限</span></label>
+<button id="send" disabled>正在连接…</button>
+<p id="hint" role="status"></p>
+<div id="joint"><h2>协作帧 <small>多窗口共享</small></h2>
+<p>每个窗口选一名角色，使用上方资源登记申请。所有申请一起结算。</p>
+<div class="bar"><select id="writer" aria-label="登记角色"><option>岚</option><option>凛</option><option>澈</option></select>
+<button id="queue">登记申请</button><button id="agent">授权凛自动采集</button></div>
+<div id="pending"></div>
+<button id="settle">结算协作帧</button>
+<p id="policyNote"></p></div></div>
+</section>
+<aside>
+<section id="vault"><h2>个人资产库 <small id="storage">本机</small></h2>
+<div id="wallet"></div>
+</section>
+<section><h2>见证节点 <em id="status">连接中</em></h2>
+<p>至少两个在线节点同步到最新位置才能写入。</p><div id="nodes"></div>
+<div id="guide"></div>
+</section>
+<section><h2>操作记录 <a href="/receipts.cbor" download="wrp-room.cbor" id="export">导出签名记录 ↓</a></h2>
+<div id="events" aria-live="polite"></div></section>
+</aside>
+</main>
+<footer>本机实验 · 三个独立存储 · 角色由本机代签 · 节点断连由本机模拟 · 每世界 20 帧 · 新开一局仅重置当前世界 · 由本机保管角色密钥</footer></html>
