@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: './tests/browser',
   testIgnore: '**/production/**',
   fullyParallel: false,
+  reporter: process.env.GITHUB_ACTIONS ? './tools/ci-reporter.mjs' : 'list',
   // Real native fixtures plus software WebGL share this test machine.
   workers: 1,
   use: { baseURL: 'http://127.0.0.1:4180', channel: process.env.WRP_BROWSER || 'chrome', headless: true, launchOptions: { args: ['--enable-unsafe-swiftshader'] } },
