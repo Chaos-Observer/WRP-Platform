@@ -18,3 +18,11 @@
 .reef .checkpoint-hash input{font-family:monospace}
 .reef .checkpoint-report{overflow-wrap:anywhere;margin-bottom:0}
 .reef .primary-button:disabled{opacity:.55}
+.reef-connection { padding: 14px 16px; color: #cde6ef; background: #0d2333; border: 1px solid #2e495c; border-radius: 10px; margin: 0 0 16px; }
+.reef-connection summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.reef-connection p, .reef-history { font-size: 13px; color: #b0c4da; line-height: 1.65; }
+.reef-connection label { flex: 1 1 180px; }
+.reef-connection [role="alert"] { color: #ffd492; }
+.reef-history { padding-left: 24px; }
+.reef-history li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.reef-history code { margin-left: 16px; color: #93e5d4; }

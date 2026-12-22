@@ -14,9 +14,9 @@ export function bindCamera(
   const observer = new ResizeObserver(resize)
   observer.observe(target)
   resize()
-  let yaw = 0.34,
-    pitch = 0.43,
-    distance = 11.5,
+  let yaw = 0.21,
+    pitch = 0.255,
+    distance = 9.6,
     pointer: { id: number; x: number; y: number } | null = null
   const down = (event: PointerEvent) => {
     if (event.button !== 0) return
@@ -39,9 +39,9 @@ export function bindCamera(
   }
   const cameraKey = (event: KeyboardEvent) => {
     if (event.key === 'Home') {
-      yaw = 0.34
-      pitch = 0.43
-      distance = 11.5
+      yaw = 0.21
+      pitch = 0.255
+      distance = 9.6
       event.preventDefault()
     } else if (event.key === '+' || event.key === '=') {
       distance = Math.max(4, distance - 1)

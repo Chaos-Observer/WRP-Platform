@@ -56,9 +56,17 @@
   color: #141629;
   background: #d7cdff;
   border-radius: 6px;
-  transform: translateY(-160%);
 }
-.skip-link:focus { transform: none; }
+/* Remain first in the tab order, including on scrolled full-page captures. */
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 #main-content:focus { outline: none; }
 .breadcrumb { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .top-actions { flex-shrink: 0; }

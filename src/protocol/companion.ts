@@ -20,10 +20,19 @@ export class CompanionClient {
     if (JSON.stringify(record.world) !== JSON.stringify(this.sessionValue.world) || JSON.stringify(record.actor) !== JSON.stringify(this.sessionValue.actor)) throw new Error('Pending record belongs to another world or actor')
     const input = browserRequestSchema.parse(JSON.parse(record.bytes))
     if (typeof input.request !== 'object' || !('Submit' in input.request) || JSON.stringify(input.request.Submit.intent.actor) !== JSON.stringify(this.sessionValue.actor) || JSON.stringify(input.operation) !== JSON.stringify(input.request.Submit.intent.operation)) throw new Error('Pending intent identity or operation mismatch')
+    if (record.host_profile ? record.host_profile !== this.sessionValue.host_profile : !this.sessionValue.host_profile.endsWith('/1')) {
+      throw new Error('Pending intent belongs to a different host profile')
+    }
+    this.requireSupported(input.request.Submit.intent.command)
     this.pendingValue = { input, bytes: record.bytes }
   }
+  private requireSupported(command: WorldCommand) {
+    if (typeof command === 'object' && 'TransferSamples' in command && !this.sessionValue?.host_profile.endsWith('/2')) {
+      throw new Error('Sample handoff requires Helios version 2')
+    }
+  }
   private retainPending(value: PendingIntent | null) {
-    this.persistPending(value ? JSON.stringify({ profile: 'wrp-browser-pending/1', world: this.sessionValue!.world, actor: this.sessionValue!.actor, bytes: value.bytes }) : null)
+    this.persistPending(value ? JSON.stringify({ profile: 'wrp-browser-pending/1', world: this.sessionValue!.world, actor: this.sessionValue!.actor, host_profile: this.sessionValue!.host_profile, bytes: value.bytes }) : null)
     this.pendingValue = value
   }
   constructor(base: string, capability: string, fetcher: typeof fetch = fetch) {
@@ -33,7 +42,7 @@ export class CompanionClient {
   get pending() { return this.pendingValue ? structuredClone(this.pendingValue) : null }
   async connect(): Promise<NodeSession> {
     const next = sessionSchema.parse(await this.transport.read('/session'))
-    if (this.sessionValue && (JSON.stringify(next.world) !== JSON.stringify(this.sessionValue.world) || JSON.stringify(next.actor) !== JSON.stringify(this.sessionValue.actor))) throw new Error('Companion session identity changed')
+    if (this.sessionValue && (next.host_profile !== this.sessionValue.host_profile || JSON.stringify(next.world) !== JSON.stringify(this.sessionValue.world) || JSON.stringify(next.actor) !== JSON.stringify(this.sessionValue.actor))) throw new Error('Companion session identity changed')
     this.sessionValue = next
     return structuredClone(next)
   }
@@ -43,9 +52,11 @@ export class CompanionClient {
     return reply
   }
   async snapshot(): Promise<WorldView> {
+    if (!this.sessionValue) await this.connect()
     const reply = await this.call({ operation: operation(), request: 'Snapshot' })
     if (!('Snapshot' in reply)) throw new Error('Expected an authoritative world snapshot')
     const state = reply.Snapshot
+    if (!this.sessionValue || state.profile.split('/')[1] !== this.sessionValue.host_profile.split('/')[1]) throw new Error('Unexpected simulation profile')
     if (BigInt(state.revision) < this.lastRevision || BigInt(state.tick) < this.lastTick) throw new Error('Node projection regressed')
     this.lastRevision = BigInt(state.revision)
     this.lastTick = BigInt(state.tick)
@@ -55,6 +66,7 @@ export class CompanionClient {
     if (!this.sessionValue) throw new Error('Connect to a companion first')
     if (this.pendingValue) throw new Error('Resolve the original pending intent first')
     if (!/^(0|[1-9][0-9]*)$/.test(revision) || BigInt(revision) > 4096n) throw new Error('Invalid alpha revision')
+    this.requireSupported(command)
     const key = operation()
     const input = browserRequestSchema.parse({ operation: key, request: { Submit: { intent: { actor: this.sessionValue.actor, operation: key, expected_revision: Number(revision), command } } } })
     this.retainPending({ input, bytes: JSON.stringify(input) })

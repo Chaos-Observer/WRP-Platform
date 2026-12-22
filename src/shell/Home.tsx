@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import { OrbitCover } from './OrbitCover'
 import { PlayableGrid } from './catalog/Directory'
 
 export function Home() {
@@ -31,32 +32,7 @@ export function Home() {
             <span>开源协议 · 独立节点 · 共同创造</span>
           </div>
         </div>
-        <div className="hero-scene" aria-label="星球与空间站插画">
-          <div className="starfield" />
-          <div className="hero-ring ring-a" />
-          <div className="hero-ring ring-b" />
-          <div className="hero-planet">
-            <span>WRP</span>
-          </div>
-          <div className="station">
-            <div className="station-core" />
-            <div className="station-wing" />
-          </div>
-          <div className="scene-label label-top">
-            <span>01 / WORLD</span>
-            <b>星球与轨道</b>
-          </div>
-          <div className="scene-label label-bottom">
-            <span>DESIGN PREVIEW</span>
-            <b>
-              <i className="online-dot" /> 静态插画 · 目录预览
-            </b>
-          </div>
-          <div className="scene-coordinate">
-            42° 18′ 06″ N<br />
-            018° 45′ 32″ E
-          </div>
-        </div>
+        <OrbitCover />
       </section>
       <section className="section-heading">
         <div>

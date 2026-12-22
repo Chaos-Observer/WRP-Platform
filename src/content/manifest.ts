@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { checkJsonStructure } from '../protocol/jsonStructure'
 
 export const CONTENT_PROFILE = 'wrp-content-manifest/1'
 export const MAX_MANIFEST_BYTES = 128 * 1024
@@ -50,41 +51,12 @@ const schema = z.strictObject({
 })
 export type ContentManifest = z.infer<typeof schema>
 
-// JSON.parse validates grammar first. This bounded structural scan rejects duplicate
-// keys, including equivalent escaped spellings, before schema interpretation.
-export function rejectDuplicateKeys(text: string): void {
-  const tokens = text.match(/"(?:[^"\\]|\\.)*"|[{}[\],:]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/g) ?? []
-  let index = 0
-  function value(depth: number): void {
-    if (depth > 8) throw new Error('清单嵌套层数超出预算')
-    const token = tokens[index++]
-    if (token === '{') {
-      const seen = new Set<string>()
-      if (tokens[index] !== '}') {
-        do {
-          const key = JSON.parse(tokens[index++]) as string
-          if (seen.has(key)) throw new Error('清单包含重复 JSON 字段')
-          seen.add(key)
-          index++ // colon, already checked by JSON.parse
-          value(depth + 1)
-        } while (tokens[index++] === ',')
-      } else index++
-    } else if (token === '[') {
-      if (tokens[index] !== ']') {
-        do { value(depth + 1) } while (tokens[index++] === ',')
-      } else index++
-    }
-  }
-  value(0)
-  if (index !== tokens.length) throw new Error('清单 JSON 结构无效')
-}
-
 export function decodeContentManifest(bytes: Uint8Array): ContentManifest {
   if (bytes.byteLength === 0 || bytes.byteLength > MAX_MANIFEST_BYTES) throw new Error('清单大小超出预算')
   // Rust rejects a UTF-8 BOM. Preserve it during decoding so JSON.parse also rejects it.
   const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
   const value: unknown = JSON.parse(text)
-  rejectDuplicateKeys(text)
+  checkJsonStructure(text)
   return schema.parse(value)
 }
 

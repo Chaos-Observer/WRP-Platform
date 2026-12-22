@@ -37,6 +37,9 @@ describe('WRP platform shell', () => {
       'href',
       '/world/pelagos',
     )
+    expect(screen.getByRole('link', { name: /进入账户共同调查/ })).toHaveAttribute(
+      'href', '/world/pelagos?connect=account',
+    )
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 

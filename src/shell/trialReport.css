@@ -1,0 +1,17 @@
+.trial-review { overflow-wrap: anywhere; }
+.trial-review .link-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 12px; }
+.trial-file { position: relative; overflow: hidden; cursor: pointer; }
+.trial-file input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.trial-file:focus-within { outline: 2px solid #cbb9ff; outline-offset: 3px; }
+.trial-result { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px; font-size: 13px; }
+.trial-good { color: #80e5c4; }
+.trial-review .trial-warning { color: #ffd592; }
+.trial-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.trial-result progress { display: block; width: 100%; height: 10px; margin-top: 8px; accent-color: #aa9aff; }
+.trial-result dl { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px 18px; margin: 18px 0; }
+.trial-result dt, .trial-result li span { color: var(--muted); }
+.trial-result dd { margin: 0; }
+.trial-result summary { color: #cabbff; cursor: pointer; }
+.trial-result ol { padding-left: 20px; }
+.trial-result li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.trial-result li span { display: inline-block; margin-left: 8px; }

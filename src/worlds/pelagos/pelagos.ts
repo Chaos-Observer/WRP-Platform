@@ -1,5 +1,6 @@
+import { checkJsonStructure } from '../../protocol/jsonStructure'
 import { z } from 'zod'
-import { canonicalContentManifest, contentDigest, decodeContentManifest, rejectDuplicateKeys } from '../../content/manifest'
+import { canonicalContentManifest, contentDigest, decodeContentManifest } from '../../content/manifest'
 import type { ContentManifest } from '../../content/manifest'
 
 export const PELAGOS_PROFILE = 'pelagos-atoll/1'
@@ -84,7 +85,7 @@ export function restoreSurvey(seed: number, raw: unknown): SurveyIntent[] {
 export function decodeSurveyRecord(raw: string): { seed: number; history: SurveyIntent[] } {
   if (new TextEncoder().encode(raw).length > 8192) throw new Error('记录超出 8192 字节预算')
   const parsed:unknown=JSON.parse(raw)
-  rejectDuplicateKeys(raw)
+  checkJsonStructure(raw)
   const record = z.strictObject({ profile: z.literal(PELAGOS_PROFILE), seed: surveyIntent.shape.seed, history: z.unknown() }).parse(parsed)
   return { seed: record.seed, history: restoreSurvey(record.seed, record.history) }
 }
@@ -106,7 +107,7 @@ export async function verifyCheckpoint(bytes: Uint8Array, expected: string) {
   if (digest !== expected.toLowerCase()) throw Error('检查点摘要不一致')
   const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
   const raw: unknown = JSON.parse(text)
-  rejectDuplicateKeys(text)
+  checkJsonStructure(text)
   const { profile, actor, job } = checkpointHeader.parse(raw)
   const { seed, site } = job
   const history = restoreSurvey(seed, [

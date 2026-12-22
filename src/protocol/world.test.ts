@@ -46,7 +46,8 @@ describe('Rust world companion contract', () => {
   })
   it('rejects regressed snapshots and remote companion destinations', async () => {
     let count = 0
-    const fetcher: typeof fetch = async () => response({ Snapshot: { ...snapshot, tick: count++ === 0 ? '2' : '1' } })
+    const fetcher: typeof fetch = async input => String(input).endsWith('/session')
+      ? response(session) : response({ Snapshot: { ...snapshot, tick: count++ === 0 ? '2' : '1' } })
     const client = new CompanionClient('http://127.0.0.1:9180', 'c'.repeat(64), fetcher)
     await client.snapshot()
     await expect(client.snapshot()).rejects.toThrow('regressed')

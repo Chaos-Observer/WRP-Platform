@@ -5,7 +5,7 @@ export const playable = [
     name: '沧海环礁',
     tag: '海岛调查',
     description: '探索种子地形，修复三处海岸栖息地。',
-    access: '本地重放 · 导入检查点',
+    access: '本地重放 · 可用账户协作',
   },
   {
     id: 'alpine',

@@ -84,3 +84,16 @@ button.quiet-button:disabled { opacity: .5; cursor: wait; }
 .trial-connection p { color: #c0d2dc; font-size: 14px; line-height: 1.8; margin: 0; }
 .trial-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .trial-connection [role=alert] { color: #ffb79c; }
+.connection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 390px), 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.connection-grid .connect-card { margin: 0; max-width: none; min-width: 0; overflow-wrap: anywhere; }
+.connection-grid .connect-card > h2 { margin: 12px 0; font-size: 19px; }
+.connection-grid .connect-card > p { font-size: 14px; color: #b1bdd5; }
+.connection-grid .connect-help { color: #a3aec7; }
+.connection-grid .endpoint-foot { flex-wrap: wrap; gap: 8px; }
+.connection-grid .connect-card > .primary-button, .connection-grid .link-actions > * { min-height: 44px; }
+.connection-grid .link-actions .text-link { padding: 12px 0; }

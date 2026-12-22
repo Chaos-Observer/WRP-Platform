@@ -8,7 +8,9 @@
 
 ## Try the combined preview
 
-After checking the ZIP digest, extract the combined WRP build and run `Play.cmd` on Windows or `./bin/wrp-trial play` on Linux. Open the printed URL in two tabs, choose different pilots and join the same outpost. The Rust processes keep the shared state while the terminal is running. Press Enter to stop. This local session is disposable and requires no account or development tools.
+After checking the ZIP digest, extract the combined WRP build and run `Play.cmd` on Windows or `./bin/wrp-trial play` on Linux. Open the printed URL in two tabs, choose different pilots and join the same outpost. Collect samples separately, meet at the beacon and hand them to the builder. The Rust processes keep the shared state while the terminal is running. Press Enter to stop. This local session is disposable and requires no account or development tools.
+
+Use `Check.cmd` or `./bin/wrp-trial check --report ../result.json` to run a single-machine crash recovery test. On the account page, the report reader checks the JSON in memory without uploading it.
 
 ## Run locally
 
@@ -23,9 +25,9 @@ Open the loopback address printed by Vite. Choose a world in the directory. A ke
 
 | Experience | In the browser | Through a selected node |
 | --- | --- | --- |
-| Helios outpost | Gather samples and build a beacon | Coordinate positions, resources and construction |
+| Helios outpost | Gather samples and build a beacon | Share positions, hand off samples and build together |
 | Alpine station | Calibrate instruments and return to base | Share observations and recover a pending upload |
-| Pelagos atoll | Generate terrain, restore habitats and export a survey | Import a checkpoint computed in a separate Link session |
+| Pelagos atoll | Generate terrain, restore habitats and export a survey | Join an account-authorized survey, reconcile lost replies and export confirmed actions |
 | Community and messages | Inspect connection options | Apply consent, contact, room and mailbox rules |
 | Assets | Review a pending operation in the current session | Transfer, reserve and look up the original operation |
 | Studio | Validate and export content manifests | Publication stays under the originating domain's policy |
@@ -37,13 +39,10 @@ See the [world clients](src/worlds/README.md) for controls and persistence. The 
 Place the [WRP repository](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alpha) next to this checkout as `../WRP`. Protocol tests use its vectors. Connected tests additionally require the native binaries, Python fixtures and Chrome or Chromium.
 
 ```sh
-pnpm check
-pnpm test:browser
-pnpm test:browser:production
-pnpm verify:trial
+pnpm verify:stack
 ```
 
-`pnpm check` runs unit tests, checks TypeScript, builds the site and verifies the SHA-256 and CycloneDX inventories, direct routes and bundle limits. The [joint test procedure](docs/verification.md) covers custom binary paths, browser selection and evidence.
+`pnpm verify:stack` includes development and production browser tests, a two-player session and the build checks. For a shorter pass, `pnpm check` runs unit tests, checks TypeScript, builds the site and verifies the SHA-256 and CycloneDX inventories, direct routes and bundle limits. The [joint test procedure](docs/verification.md) covers custom binary paths, browser selection and evidence.
 
 ## Source map
 

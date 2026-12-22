@@ -71,10 +71,66 @@ try {
     await expect(page.getByTestId('node-revision')).toHaveText('2')
   }
   const [first, second] = tabs
+  // Drive each legal movement through the accessible controls. Both players
+  // gather independently. No fixture, storage edit or simulated clock is used.
+  const move = async (page, axis, target) => {
+    const pos = page.getByTestId('node-position')
+    const start = Number(await pos.getAttribute('data-' + axis))
+    const delta = Math.sign(target - start) * 250
+    const label = axis === 'x' ? (delta > 0 ? '节点向右' : '节点向左') : (delta > 0 ? '节点向后' : '节点向前')
+    const button = page.getByRole('button', { name: label })
+    for (let value = start; value !== target; value += delta) {
+      const tick = page.locator('.node-state dd').nth(1)
+      const before = await tick.innerText()
+      await button.press('Enter')
+      await expect(pos).toHaveAttribute('data-' + axis, String(value + delta), { timeout: 15_000 })
+      await expect(tick).not.toHaveText(before, { timeout: 10_000 })
+    }
+  }
+  await move(first, 'x', 1500)
+  await first.getByRole('button', { name: '节点采集样本 1' }).click()
+  await expect(first.getByTestId('node-materials')).toHaveText('1', { timeout: 15_000 })
+  await expect(second.getByTestId('node-resources')).toHaveText('1 / 3')
+  await move(second, 'z', -2500)
+  await second.getByRole('button', { name: '节点采集样本 2' }).click()
+  await expect(second.getByTestId('node-materials')).toHaveText('1', { timeout: 15_000 })
+  await expect(first.getByRole('button', { name: '交给探索者二 1 份' })).toHaveCount(0)
+  await move(second, 'z', 0)
+  await expect(first.getByTestId('node-revision')).toHaveText(await second.getByTestId('node-revision').innerText())
+  let lost = false
+  await first.route('**/request', async route => {
+    const command = route.request().postDataJSON()?.request?.Submit?.intent?.command
+    if (!lost && command?.TransferSamples) {
+      lost = true
+      await route.fetch()
+      await route.abort('failed')
+    } else await route.continue()
+  })
+  await first.getByRole('button', { name: '交给探索者二 1 份' }).click()
+  await expect(first.locator('.pending-operation')).toBeVisible({ timeout: 15_000 })
+  await expect(second.getByTestId('node-materials')).toHaveText('2', { timeout: 15_000 })
+  const handedOff = await second.getByTestId('node-revision').innerText()
+  await first.reload()
+  await first.getByRole('button', { name: '探索者一' }).click()
+  await first.getByRole('button', { name: '按原字节重试' }).click()
+  await expect(first.locator('.pending-operation')).toHaveCount(0, { timeout: 15_000 })
+  await expect(first.getByTestId('node-materials')).toHaveText('0')
+  await expect(first.getByTestId('node-revision')).toHaveText(handedOff)
+  await expect(second.getByTestId('node-materials')).toHaveText('2')
+  assert.equal(lost, true)
   await first.close()
   await second.reload()
   await second.getByRole('button', { name: '探索者二' }).click()
-  await expect(second.getByTestId('node-revision')).toHaveText('2', { timeout: 15_000 })
+  await expect(second.getByTestId('node-revision')).toHaveText(handedOff, { timeout: 15_000 })
+  await expect(second.getByTestId('node-materials')).toHaveText('2')
+  await move(second, 'x', -2500)
+  await second.getByRole('button', { name: '节点采集样本 3' }).click()
+  await expect(second.getByTestId('node-materials')).toHaveText('3')
+  await move(second, 'x', -1250)
+  await second.getByRole('button', { name: '节点建造信标' }).click()
+  await expect(second.getByRole('button', { name: '节点信标已建成' })).toBeVisible()
+  await expect(second.getByTestId('node-materials')).toHaveText('0')
+  console.log('PASS independent gathering, lost transfer response, exact replay, conserved samples and beacon')
   await expect(second.getByText('2 名已加入个体', { exact: true })).toBeVisible()
   assert.equal((await second.request.get(new URL('/static/missing.js', url).href)).status(), 404)
   assert.equal((await second.request.post(new URL('/__wrp_trial/session', url).href, { data: '1' })).status(), 403)

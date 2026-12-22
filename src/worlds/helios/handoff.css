@@ -1,0 +1,34 @@
+.sample-handoff {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 13px;
+  min-width: 0;
+  color: #d2e4ef;
+  background: #12313b66;
+  border: 1px solid #295462;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.sample-handoff > div, .sample-handoff label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sample-handoff p { margin: 0; }
+.sample-handoff > div > span, .sample-handoff p { color: #afc8d4; font-size: 12px; }
+.sample-handoff summary { cursor: pointer; }
+.sample-handoff code { overflow-wrap: anywhere; color: #b4d4d6; }
+.sample-handoff select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  background: #121e2f;
+  border: 1px solid #396174;
+  border-radius: 6px;
+  color: inherit;
+}
+.sample-handoff button { min-height: 42px; color: #8ce5cf; }

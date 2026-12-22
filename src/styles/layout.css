@@ -3,7 +3,7 @@
   .main-area { margin-left: 205px; }
   .hero-copy { width: 64%; padding-left: 28px; }
   .hero-scene { left: 48%; }
-  .hero-planet { width: 175px; height: 175px; }
+  .hero-planet { width: 86%; left: 54%; }
 }
 @media (max-width:700px) {
   .sidebar { display: none; }
@@ -24,7 +24,7 @@
   .hero h1 { font-size: 32px; margin-top: 18px; }
   .hero-copy>p { max-width: 330px; }
   .hero-scene { opacity: .84; }
-  .hero-planet { width: 125px; height: 125px; left: 53%; top: 54%; }
+  .hero-planet { width: min(78%, 290px); left: 50%; top: 51%; }
   .ring-a { width: 240px; height: 75px; }
   .ring-b { width: 290px; height: 92px; }
   .label-top { top: 16px; right: 15px; }

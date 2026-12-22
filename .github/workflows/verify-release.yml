@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Chaos-Observer/WRP
-          ref: e1fa64757a0874f862e753bf6f6e8c54cb467d00
+          ref: d80080789b13cd9bf5fd047f6cf6edd47c9ae8f2
           path: WRP
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -53,7 +53,7 @@ jobs:
         working-directory: WRP-Platform
         run: pnpm check
         env:
-          WRP_CORE_SOURCE_REVISION: e1fa64757a0874f862e753bf6f6e8c54cb467d00
+          WRP_CORE_SOURCE_REVISION: d80080789b13cd9bf5fd047f6cf6edd47c9ae8f2
           WRP_REQUIRE_CLEAN: '1'
           WRP_PLATFORM_SOURCE_REVISION: ${{ github.sha }}
       - name: Install browser for route and security acceptance

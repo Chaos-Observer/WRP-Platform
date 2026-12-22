@@ -2,6 +2,8 @@ import './pelagos.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PelagosTerrain from './PelagosTerrain'
+import { ConnectedSurvey, SurveyConnection, places } from './ConnectedSurvey'
+import type { AccountSurvey, Resolution } from './accountSurvey'
 import {
   generatePelagos, parsePelagosSeed, applySurvey, decodeSurveyRecord,
   pelagosPackage, PELAGOS_PROFILE, CHECKPOINT_LIMIT, verifyCheckpoint, type SurveyIntent,
@@ -16,7 +18,6 @@ function download(name:string, data:string) {
   window.setTimeout(()=>URL.revokeObjectURL(url),10000)
 }
 
-const places=['西岸潮池','北部泻湖','东岸浅滩']
 export default function PelagosExplorer() {
   const [params]=useSearchParams()
   const requested=params.get('seed') ?? '42'
@@ -24,6 +25,8 @@ export default function PelagosExplorer() {
   catch {return <p role="alert">区域种子无效。<Link to="/world/pelagos">返回默认环礁</Link></p>}
 }
 function Region({initialSeed}:{initialSeed:number}){
+  const [params] = useSearchParams()
+  const [connection, setConnection] = useState<{ client: AccountSurvey; initial: Resolution } | null>(null)
   const [input,setInput]=useState(String(initialSeed))
   const [seed,setSeed]=useState(initialSeed)
   const [history,setHistory]=useState<SurveyIntent[]>([])
@@ -93,8 +96,11 @@ function Region({initialSeed}:{initialSeed:number}){
       setReport('核验失败，已保留当前进度。请检查文件、摘要和浏览器的 Web Crypto 支持。')
     } finally { setBusy(false) }
   }
+  if (connection) return <ConnectedSurvey {...connection} download={download} disconnect={() => setConnection(null)} />
   return <section className="playable-world reef">
     <div className="world-toolbar"><Link to="/worlds">← 世界目录</Link><span>本地生态调查 · 进度仅保存在本页</span></div>
+    <SurveyConnection startOpen={params.get('connect') === 'account'} disabled={busy}
+      connected={(client, initial) => setConnection({ client, initial })} />
     <div className="play-layout">
       <PelagosTerrain scene={scene} phases={phases}/>
       <aside className="quest-panel">

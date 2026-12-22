@@ -5,9 +5,10 @@ import type { WorldCommand, WorldView } from '../../protocol/world'
 import { GroundViewport } from '../shared/GroundViewport'
 import { initialSimulation, within } from '../shared/movement'
 import { RESOURCES } from './simulation'
+import { SampleHandoff } from './SampleHandoff'
 
 export function ConnectedWorld({ client, disconnect }: { client: CompanionClient; disconnect: () => void }) {
-  const replicated = client.session!.host_profile === 'helios-raft-host/1'
+  const replicated = client.session!.host_profile.startsWith('helios-raft-host/')
   const actor = client.session!.actor
   const actorKey = JSON.stringify(actor)
   const stage = useRef<HTMLDivElement>(null)
@@ -15,7 +16,7 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
   const projection = useRef<WorldView | null>(null)
   const keys = useRef(new Set<string>())
   const busy = useRef(false)
-  const queuedAction = useRef<WorldCommand | null>(null)
+  const queuedAction = useRef<{ command: WorldCommand, revision: string } | null>(null)
   const queuedResolution = useRef<boolean | null>(null)
   const lastMoveTick = useRef('')
   const mounted = useRef(true)
@@ -78,12 +79,12 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
 
   // An operation decision is final even when the following snapshot is unavailable.
   const submit = useCallback(
-    async (command: WorldCommand) => {
+    async (command: WorldCommand, observedRevision?: string) => {
       if (!fresh.current || client.pending || !projection.current) return
       setWriting(true)
       queuedAction.current = null
       try {
-        const reply = await client.submit(command, projection.current.revision)
+        const reply = await client.submit(command, observedRevision ?? projection.current.revision)
         if (!mounted.current) return
         const outcome =
           typeof reply === 'object' && 'Applied' in reply
@@ -169,7 +170,8 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
         }
         if (fresh.current && !client.pending) {
           if (queuedAction.current) {
-            await submit(queuedAction.current)
+            const { command, revision } = queuedAction.current
+            await submit(command, revision)
             return
           }
           const axis = (plus: string[], minus: string[]) =>
@@ -231,8 +233,8 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
   }, [actorKey, client, resolve, submit, update, suspendWrites])
 
   const queue = (command: WorldCommand) => {
-    if (locked || client.pending || !fresh.current || queuedAction.current) return
-    queuedAction.current = command
+    if (locked || client.pending || !fresh.current || queuedAction.current || !view) return
+    queuedAction.current = { command, revision: view.revision }
     wake.current()
   }
   const hold = (key: string) => {
@@ -324,7 +326,11 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
         <aside className="quest-panel">
           <span className="eyebrow">QUIC · MUTUAL TLS</span>
           <h1>共同点亮信标</h1>
-          <p>浏览器通过你的本机伴随客户端连接所选节点。私钥留在本机进程。</p>
+          <p>
+            {client.session!.host_profile.endsWith('/2')
+              ? '采集三份样本并带回信标。若分头行动，可以在信标旁将材料交给一人建造。'
+              : '当前节点使用旧版规则，暂不支持交接。请由同一位探索者采集三份样本并带回信标。'}
+          </p>
           <dl className="node-state">
             <dt>世界 revision</dt>
             <dd data-testid="node-revision">{view?.revision ?? '—'}</dd>
@@ -365,6 +371,9 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
                   ? `节点采集样本 ${resource + 1}`
                   : '接近样本后交互'}
           </button>
+          {currentPlayer && view?.profile === 'helios-local/2' && view.players.length > 1 && !view.beacon && (
+            <SampleHandoff view={view} actor={actor} locked={locked} queue={queue} />
+          )}
           <p className="quest-notice" role="status">
             {notice}
           </p>
@@ -412,7 +421,7 @@ export function WorldConnection({ connected }: { connected: (client: CompanionCl
     try {
       const client = await create()
       const session = await client.connect()
-      if (player && (session.host_profile !== 'helios-raft-host/1' || session.actor.some(byte => byte !== player))) {
+      if (player && (session.host_profile !== 'helios-raft-host/2' || session.actor.some(byte => byte !== player))) {
         throw new Error('试用身份与节点登记不符。')
       }
       const key = `wrp.alpha.pending.${JSON.stringify(session.world)}.${JSON.stringify(session.actor)}`

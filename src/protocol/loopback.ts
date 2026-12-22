@@ -1,3 +1,5 @@
+import { checkJsonStructure } from './jsonStructure'
+
 // One user-selected local companion. The capability never leaves this object.
 export class LoopbackTransport {
   readonly base: string
@@ -11,7 +13,7 @@ export class LoopbackTransport {
     this.capability = capability
     this.fetcher = fetcher.bind(globalThis)
   }
-  async read(path: '/session' | '/request', body?: string): Promise<unknown> {
+  async read(path: '/session' | '/request', body?: string, integerJson = false): Promise<unknown> {
     const response = await this.fetcher(this.base + path, { method: body === undefined ? 'GET' : 'POST',
       headers: { Authorization: `Bearer ${this.capability}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body, credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) })
@@ -32,6 +34,9 @@ export class LoopbackTransport {
     const bytes = new Uint8Array(length)
     let offset = 0
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength }
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+    const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+    const data: unknown = JSON.parse(text)
+    if (integerJson) checkJsonStructure(text, true)
+    return data
   }
 }

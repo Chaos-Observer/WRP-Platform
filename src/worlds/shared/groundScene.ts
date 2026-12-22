@@ -3,7 +3,9 @@ import { stations } from '../alpine/alpine'
 import { RESOURCES } from '../helios/simulation'
 import { bindCamera } from './camera'
 import { box, cylinder, mat } from './geometry'
-import { terrainHeight, type Point, type Simulation } from './movement'
+import { type Point, type Simulation } from './movement'
+import { atmosphere, groundHeight, headland } from './landscape'
+import { duneGrass, pineForest } from './vegetation'
 import { makeWalker, type Walker } from './walker'
 
 interface Projection {
@@ -33,8 +35,8 @@ export function createGroundScene(
   renderer.domElement.dataset.sceneProfile = alpine ? 'alpine-station/1' : 'helios-coast/2'
   const scene = new THREE.Scene()
   scene.background = new THREE.Color('#b5d0de')
-  scene.fog = new THREE.Fog('#b5d0de', 55, 175)
-  const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 360)
+  scene.fog = new THREE.Fog('#e1c9ac', 20, 146)
+  const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 360)
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const textures = new Set<THREE.Texture>()
   const detachedGeometry = new Set<THREE.BufferGeometry>()
@@ -43,9 +45,9 @@ export function createGroundScene(
     frameMetal = mat('#647780', 0.45, 0.45)
   const dark = mat('#243a44', 0.5, 0.3),
     orange = mat('#c27d42', 0.68)
-  scene.add(new THREE.HemisphereLight('#d3e8fa', '#7b7565', 2.1))
-  const sun = new THREE.DirectionalLight('#fff0d5', 3.4)
-  sun.position.set(-28, 42, 18)
+  scene.add(new THREE.HemisphereLight('#bed9f5', '#9a8d78', 1.72))
+  const sun = new THREE.DirectionalLight(alpine ? '#fff1e1' : '#ffdeb4', alpine ? 3.2 : 3.65)
+  sun.position.set(-35, 23, -28)
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
   Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 95 })
@@ -82,46 +84,31 @@ export function createGroundScene(
   groundGeometry.rotateX(-Math.PI / 2)
   const vertices = groundGeometry.getAttribute('position')
   const colors: number[] = []
-  const height = (x: number, z: number) =>
-    !alpine && z < -29 ? Math.min(terrainHeight(x, z), -(Math.min(16, -z - 29) * 0.16)) : terrainHeight(x, z)
+  const height = (x: number, z: number) => groundHeight(alpine, x, z)
   for (let i = 0; i < vertices.count; i++) {
     const x = vertices.getX(i),
       z = vertices.getZ(i),
       y = height(x, z)
     vertices.setY(i, y)
-    const color = new THREE.Color(alpine ? '#e9f5ff' : '#a6a489')
+    const color = new THREE.Color(alpine ? '#edf5ff' : '#cabc9f')
     const grassMix = Math.min(0.9, Math.max(0, (Math.hypot(x, z) - 7) / 18))
-    color.lerp(new THREE.Color(alpine ? '#b7cddd' : '#667962'), grassMix)
-    if (!alpine && z < -23) color.lerp(new THREE.Color('#b9b49d'), Math.min(1, (-z - 23) / 7))
-    color.multiplyScalar(0.93 + (Math.sin(x * 0.6 + Math.cos(z * 0.3)) + 1) * 0.035)
+    color.lerp(new THREE.Color(alpine ? '#a8c7df' : '#69704c'), grassMix)
+    if (!alpine && z < -17) color.lerp(new THREE.Color('#bda57c'), Math.min(1, (-z - 17) / 8))
+    const variation = Math.sin(x * 0.6 + Math.cos(z * 0.3)) + Math.cos(x * 1.22 - z * 0.78)
+    color.multiplyScalar(0.95 + variation * (alpine ? 0.035 : 0.095))
     colors.push(color.r, color.g, color.b)
   }
   groundGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   groundGeometry.computeVertexNormals()
   const ground = new THREE.Mesh(
     groundGeometry,
-    new THREE.MeshStandardMaterial({ vertexColors: true, map: soil, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ vertexColors: true, map: soil, bumpMap: soil, bumpScale: alpine ? 0.006 : 0.018, roughness: 1 }),
   )
   ground.receiveShadow = true
   scene.add(ground)
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(400, 155), mat('#477f91', 0.24, 0.12))
-  water.rotation.x = -Math.PI / 2
-  water.position.set(0, -0.34, -109)
-  scene.add(water)
-  const foam = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(0.7, 0.05),
-    new THREE.MeshBasicMaterial({ color: '#d8e8e3', transparent: true, opacity: 0.32, depthWrite: false }),
-    120,
-  )
+  const advanceLight = atmosphere(scene, alpine, textures)
   const dummy = new THREE.Object3D()
-  for (let i = 0; i < 120; i++) {
-    dummy.position.set((random() - 0.5) * 150, -0.325, -33 - random() * 45)
-    dummy.rotation.set(-Math.PI / 2, 0, random() * 0.2)
-    dummy.scale.set(1 + random() * 5, 1, 1)
-    dummy.updateMatrix()
-    foam.setMatrixAt(i, dummy.matrix)
-  }
-  scene.add(foam)
+  if (!alpine) headland(scene, random)
 
   const pad = cylinder(scene, 1.25, 1.32, 0.12, [0, 0.06, 0], frameMetal, 48)
   pad.receiveShadow = true
@@ -195,25 +182,12 @@ export function createGroundScene(
   }
   pebbles.receiveShadow = true
   scene.add(pebbles)
-  const grass = new THREE.InstancedMesh(new THREE.ConeGeometry(0.07, 0.52, 3), mat('#65785b', 1), 760)
-  for (let i = 0; i < 760; i++) {
-    const angle = random() * Math.PI * 2,
-      radius = 9 + random() * 34
-    const x = Math.cos(angle) * radius,
-      z = Math.abs(Math.sin(angle) * radius) - 5
-    dummy.position.set(x, height(x, z) + 0.18, z)
-    dummy.rotation.set(0, random() * 6, (random() - 0.5) * 0.2)
-    dummy.scale.setScalar(0.5 + random())
-    dummy.updateMatrix()
-    grass.setMatrixAt(i, dummy.matrix)
-  }
-  scene.add(grass)
+  if (!alpine) duneGrass(scene, height, random)
   const rotors: THREE.Group[] = []
   const indicators: THREE.MeshBasicMaterial[] = []
   if (alpine) {
     scene.background = new THREE.Color('#9abed7')
     scene.fog = new THREE.Fog('#b5d0de', 24, 140)
-    water.visible = foam.visible = grass.visible = false
     sun.position.set(30, 22, -18)
     const ridge = new THREE.PlaneGeometry(220, 220, 128, 128)
     ridge.rotateX(-Math.PI / 2)
@@ -226,7 +200,7 @@ export function createGroundScene(
         a = Math.atan2(z, x)
       const detail = Math.sin(x * 0.48 + Math.cos(z * 0.23)) + Math.sin(z * 0.81)
       const crest = 28 + Math.sin(a * 11) * 8 + Math.cos(a * 7) * 6 + detail * 1.6
-      const y = Math.max(0, 1 - Math.abs(r - 64) / 38) * crest - 2
+      const y = Math.max(0, 1 - Math.abs(r - 64) / 38) * crest * 0.66 - 2
       coords.setY(i, y)
       const color = new THREE.Color('#516678').lerp(
         new THREE.Color('#f1fbff'),
@@ -239,29 +213,7 @@ export function createGroundScene(
     scene.add(
       new THREE.Mesh(ridge, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true })),
     )
-    const firs = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 2.2, 9), mat('#214847'), 540)
-    const caps = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 2.3, 9), mat('#e8f4ff'), 540)
-    for (let tree = 0; tree < 180; tree++) {
-      const angle = random() * Math.PI * 2,
-        radius = 14 + random() * 28
-      const x = Math.cos(angle) * radius,
-        z = Math.sin(angle) * radius,
-        scale = 0.55 + random() * 1.25
-      for (let layer = 0; layer < 3; layer++) {
-        const width = scale * (1 - layer * 0.18)
-        dummy.rotation.set(0, angle, 0)
-        dummy.position.set(x, height(x, z) + scale * (1.25 + layer * 0.96), z)
-        dummy.scale.set(width, scale, width)
-        dummy.updateMatrix()
-        firs.setMatrixAt(tree * 3 + layer, dummy.matrix)
-        dummy.position.y += scale * 0.34
-        dummy.scale.multiplyScalar(0.81)
-        dummy.updateMatrix()
-        caps.setMatrixAt(tree * 3 + layer, dummy.matrix)
-      }
-    }
-    firs.castShadow = caps.castShadow = true
-    scene.add(firs, caps)
+    pineForest(scene, height, random)
     for (const station of stations) {
       const mast = new THREE.Group()
       mast.position.set(station.x / 1000, 0, station.z / 1000)
@@ -307,7 +259,7 @@ export function createGroundScene(
     return group
   })
 
-  const avatar = makeWalker(scene, '#d5cbbb', frameMetal, dark),
+  const avatar = makeWalker(scene, '#d5cbbb', frameMetal, height),
     others = new Map<string, Walker>()
   const view = bindCamera(target, renderer, camera)
   target.appendChild(renderer.domElement)
@@ -325,6 +277,7 @@ export function createGroundScene(
     lastTime = now
     const { state, joined, nearby: players } = snapshot()
     const reduced = reducedMotion.matches
+    if (!reduced) advanceLight(dt)
     avatar.root.visible = joined
     avatar.update(state.position, dt, reduced)
     const present = new Set(players.map((player) => player.id))
@@ -337,7 +290,7 @@ export function createGroundScene(
     for (const player of players) {
       let walker = others.get(player.id)
       if (!walker) {
-        walker = makeWalker(scene, '#7eacb7', frameMetal, dark)
+        walker = makeWalker(scene, '#7eacb7', frameMetal, height)
         others.set(player.id, walker)
       }
       walker.update(player.position, dt, reduced)
