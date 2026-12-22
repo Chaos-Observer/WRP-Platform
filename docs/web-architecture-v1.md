@@ -48,6 +48,12 @@ Three.js rendering is not authority. Rendered locations can be cosmetic predicti
 Helios uses one foreground request at a time. An idle tab reads after 500 ms, active movement after 150 ms, and an unresolved write after 1 s. Consecutive projection failures back off from 500 ms to 16 s. Hiding the page clears movement and suspends new polling. Returning schedules a fresh read. An explicit original-key recovery can interrupt the wait without racing an in-flight read. A confirmed decision survives a failed follow-up snapshot.
 
 
+## 资产原操作与离线交接
+
+浏览器会话按资产域、主体和登记策略分开。变更请求先写入当前标签页，确认前不发起第二笔操作。相同标签页内另一个客户端修改记录后，过期的异步回复不能删除新记录。恢复查询使用独立读取编号和完整原操作。页面只在操作号、操作类型和后继版本都对应时接受成功回执。查询确认还需要历史重放标记。余额读取单独验证主体、物品、数量上界和当前连接内的版本单调性。
+
+[复核文件](asset-recovery.md)在用户主动导出时才生成。文件中没有路由、口令、设备授权或决定。独立客户端使用自己的连接设置在线复核，只有成功的精确匹配才能导入其本地日志。浏览器切换设备时没有自动同步。
+
 ## 社交副本接入方案
 
 浏览器只访问用户本机伴随程序。由 Rust 核验目标证书、域、主体、应用版本、授权摘要，向已登记目标并发发起只读探测。一次操作最多发送一次业务写入。网页禁用自动业务重试，断线后按原键查询，找不到时继续保留。严格区分单宿主与复制组的会话描述，跨策略禁止恢复旧操作。会话口令不写入存储。待确认数据仅限同标签页的合成测试信封。

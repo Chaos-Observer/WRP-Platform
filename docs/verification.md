@@ -14,6 +14,10 @@ pnpm test:browser:production
 
 浏览器用例从相邻核心仓库读取测试向量并调用生成临时配置的 Python 工具。开发模式占用回环端口 4180。生产预览使用 4181 并检查 HTTP 安全响应头。两套测试依次执行，避免覆盖截图。它们证明本机浏览器和多个原生进程之间的行为。跨物理机、跨运营商和公开发布需另外验收。
 
+### 复验资产操作的交接
+
+单独执行 `pnpm exec vitest run src/protocol/assets.test.ts` 和 `pnpm exec playwright test browser-tests/connected-assets.spec.ts`。要求相邻 WRP 源码包含 `specs/assets/recovery-vectors.json`，原生程序支持 `LookupIntent` 和 `--recover-file`。先用浏览器的两个独立会话完成发行和预留，再人为丢弃转账确认，下载原操作，停止初始主节点。恢复后关闭页面和两个伴随程序，由原生客户端只读复核、重新打开日志并核对各方余额。详细处理路径见[操作说明](asset-recovery.md)。
+
 ## 历史 Python 与浏览器实验
 
 从 WRP-Platform 根目录运行。相邻 WRP 目录提供核心代码、历史实验工件和 Three.js。验证器不使用远程账号，不启动定时任务，不更改现有演示数据。每次生成新的 reports/UTC时间 目录，包含输入摘要、各组日志、浏览器截图和 report.json。测试服务使用独立临时存档。

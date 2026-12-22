@@ -49,6 +49,12 @@ The [resumable reader](docs/f2-reader.md) is a lab adapter for verified F2 updat
 
 The [local observation lab](docs/observation.md) runs three witness stores and a read-only IPv6 browser gateway. Run `python -B tools/observe.py` with the adjacent pinned WRP kit, then open the printed loopback URL. Only public test data is supported.
 
+## 资产操作在门户退出后怎样确认
+
+转账、预留、释放或发行的响应丢失时，先在原标签页点击「查询原资产操作」。如需退出，可以先「导出原操作复核文件」。独立客户端会通过已登记的副本组核对原操作。文件包含参与者和交易内容，请只用合成数据并私下保存。
+
+[复核步骤、结果和故障处理](docs/asset-recovery.md) · [浏览器联调场景](browser-tests/connected-assets.spec.ts) · [核心恢复协议](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/architecture/client-journal.md)
+
 ## Current Rust connections
 
 Alpine and asset workspaces use dedicated companions for static, authenticated replica groups. Native clients can read confirmed results after the portal exits. A local scene cannot mint transferable items.
