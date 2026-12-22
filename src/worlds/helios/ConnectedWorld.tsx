@@ -22,6 +22,7 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
   const queuedAction = useRef<{ command: WorldCommand, revision: string } | null>(null)
   const queuedResolution = useRef<boolean | null>(null)
   const lastMoveTick = useRef('')
+  const moving = useRef(false)
   const mounted = useRef(true)
   const [view, setView] = useState<WorldView | null>(null)
   const [notice, setNotice] = useState('正在读取所选节点的已确认世界。')
@@ -187,7 +188,12 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
           )
           if (player && (x || z) && projection.current!.tick !== lastMoveTick.current) {
             lastMoveTick.current = projection.current!.tick
-            await submit({ Move: { x, z } })
+            moving.current = true
+            try {
+              await submit({ Move: { x, z } })
+            } finally {
+              moving.current = false
+            }
             return
           }
         }
@@ -241,7 +247,9 @@ export function ConnectedWorld({ client, disconnect }: { client: CompanionClient
     wake.current()
   }
   const hold = (key: string) => {
-    if (client.pending || !fresh.current || keys.current.has(key)) return
+    // Keep physical key state while the previous step is in flight. Only step()
+    // may dispatch a move, after the acknowledgement and a fresh projection.
+    if (!fresh.current || keys.current.has(key) || (client.pending && !moving.current)) return
     keys.current.add(key)
     wake.current()
   }

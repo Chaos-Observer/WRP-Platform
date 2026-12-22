@@ -4,7 +4,7 @@
 
 **An open web client for worlds operated by their participants.** Explore three interactive environments in a browser, create a seeded island or connect a local Rust companion to a WRP node you choose. Identity, permissions, assets and shared state stay with the selected domains. Closing the portal leaves the nodes and independent clients running.
 
-**0.1.0-alpha.4 · Controlled preview.** Use synthetic data. The directory is static and makes no live availability claims. Public federation, production key custody and end-to-end encrypted messaging are outside this build.
+**0.1.0-alpha.5 · Controlled preview.** Use synthetic data. The directory is static and makes no live availability claims. Public federation, production key custody and end-to-end encrypted messaging are outside this build.
 
 ## Try the combined preview
 

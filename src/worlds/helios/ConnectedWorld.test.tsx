@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CompanionClient } from '../../protocol/companion'
+import type { WorldCommand } from '../../protocol/world'
 import { ConnectedWorld } from './ConnectedWorld'
 vi.mock('../shared/groundScene', () => ({ createGroundScene: () => () => {} }))
 const actor = Array(32).fill(1)
@@ -146,6 +147,77 @@ describe('Helios visibility and input scheduling', () => {
     await advance(30000)
     expect(submits).toBe(1)
     expect(lookups).toBe(1)
+  })
+
+  it('keeps a held direction change during an outstanding movement without overlapping writes', async () => {
+    let release!: (value: Response) => void
+    const first = new Promise<Response>((done) => { release = done })
+    const moves: unknown[] = []
+    let snapshots = 0
+    const client = await connect((request) => {
+      if (request === 'Snapshot') {
+        snapshots++
+        const revision = String(1 + moves.length)
+        return response({ Snapshot: { ...state, tick: String(snapshots), revision } })
+      }
+      if (!request || typeof request !== 'object' || !('Submit' in request)) throw Error('unexpected command')
+      const { intent } = request.Submit as { intent: { command: WorldCommand; expected_revision: number } }
+      moves.push([intent.expected_revision, intent.command])
+      return moves.length === 1 ? first : response({ Applied: { revision: '3', tick: '2', replayed: false } })
+    })
+    const { unmount } = render(<ConnectedWorld client={client} disconnect={() => {}} />)
+    await advance(0)
+    const stage = screen.getByRole('group', { name: /节点海岸探索/ })
+    fireEvent.keyDown(stage, { key: 'd' })
+    await advance(0)
+    fireEvent.keyUp(stage, { key: 'd' })
+    fireEvent.keyDown(stage, { key: 'w' })
+    await advance(1000)
+    expect(moves).toEqual([[1, { Move: { x: 1, z: 0 } }]])
+    await act(async () => { release(response({ Applied: { revision: '2', tick: '1', replayed: false } })) })
+    await advance(0)
+    fireEvent.keyUp(stage, { key: 'w' })
+    await advance(1000)
+    expect(moves).toEqual([[1, { Move: { x: 1, z: 0 } }], [2, { Move: { x: 0, z: -1 } }]])
+    expect(client.pending).toBeNull()
+    unmount()
+  })
+
+  it.each(['release', 'blur', 'unknown'] as const)('cancels in-flight turns on %s', async (event) => {
+    let finish!: (value: Response) => void
+    const first = new Promise<Response>((done) => { finish = done })
+    let writes = 0
+    let reads = 0
+    const client = await connect((request) => {
+      if (request === 'Snapshot') {
+        return response({ Snapshot: { ...state, tick: String(++reads), revision: writes ? '2' : '1' } })
+      }
+      if (typeof request === 'object' && request && 'Lookup' in request) {
+        return response({ Found: { revision: '2', tick: '1', replayed: true } })
+      }
+      writes++
+      return first
+    })
+    const { unmount } = render(<ConnectedWorld client={client} disconnect={() => {}} />)
+    await advance(0)
+    const stage = screen.getByRole('group', { name: /节点海岸探索/ })
+    fireEvent.keyDown(stage, { key: 'd' })
+    await advance(0)
+    fireEvent.keyUp(stage, { key: 'd' })
+    fireEvent.keyDown(stage, { key: 'w' })
+    if (event === 'release') fireEvent.keyUp(stage, { key: 'w' })
+    if (event === 'blur') fireEvent.blur(stage)
+    await act(async () => {
+      finish(response(event === 'unknown' ? 'Unavailable' : { Applied: { revision: '2', tick: '1', replayed: false } }))
+    })
+    if (event === 'unknown') {
+      expect(client.pending).not.toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: '查询原操作' }))
+    }
+    await advance(1500)
+    expect(client.pending).toBeNull()
+    expect(writes).toBe(1)
+    unmount()
   })
 
   it('rejects stale keyboard input and leaves failed operations available for explicit recovery', async () => {
