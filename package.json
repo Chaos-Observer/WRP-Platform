@@ -1,7 +1,7 @@
 {
   "name": "wrp-platform-web",
   "private": true,
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.3",
   "type": "module",
   "scripts": {
     "dev": "node node_modules/vite/bin/vite.js --host 127.0.0.1",
@@ -10,7 +10,15 @@
     "test": "node node_modules/vitest/vitest.mjs run",
     "test:watch": "node node_modules/vitest/vitest.mjs",
     "test:browser": "node node_modules/@playwright/test/cli.js test",
-    "test:browser:production": "node node_modules/@playwright/test/cli.js test --config playwright.production.config.ts"
+    "test:browser:production": "node node_modules/@playwright/test/cli.js test --config playwright.production.config.ts",
+    "check": "pnpm test && pnpm build && pnpm release:manifest && pnpm verify:dist",
+    "preview:production": "pnpm build && pnpm preview",
+    "verify:dist": "node tools/check-site.mjs",
+    "verify:site": "node tools/check-site.mjs https://openwrp.space",
+    "verify:trial": "node tools/verify-trial.mjs",
+    "verify:stack": "node tools/verify_nonpublic_web.mjs",
+    "release:archive": "node tools/check-site.mjs && python -B tools/site_archive.py --output artifacts/release",
+    "release:manifest": "node tools/create-release-manifest.mjs"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -33,5 +41,10 @@
     "typescript": "~5.9.3",
     "vite": "^7.1.0",
     "vitest": "^4.1.12"
-  }
+  },
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "packageManager": "pnpm@11.25.0"
 }

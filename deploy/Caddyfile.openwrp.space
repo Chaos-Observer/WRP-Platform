@@ -1,0 +1,29 @@
+openwrp.space {
+    root * /srv/wrp-platform/dist
+    encode zstd gzip
+
+    header {
+        Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http://127.0.0.1:*; worker-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; frame-ancestors 'none'"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+        Cross-Origin-Opener-Policy "same-origin"
+        Cross-Origin-Resource-Policy "same-origin"
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+        Strict-Transport-Security "max-age=31536000"
+    }
+
+    # Cache policy is mutually exclusive so hashed files never inherit no-cache.
+    @immutable path /static/*
+    @mutable not path /static/*
+    header @immutable Cache-Control "public, max-age=31536000, immutable"
+    header @mutable Cache-Control "no-cache"
+    try_files {path}/index.html {path} =404
+    file_server
+
+    handle_errors {
+        header Cache-Control "no-cache"
+        rewrite * /404.html
+        file_server
+    }
+}

@@ -67,3 +67,20 @@ button.quiet-button:disabled { opacity: .5; cursor: wait; }
 .link-actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .connect-card>h2 { font-size: 17px; margin: 0 0 12px; }
 .connect-card>p { color: #98a2ba; font-size: 12px; line-height: 1.9; margin: 0 0 18px; }
+
+.trial-connection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: clamp(16px,3vw,28px);
+  margin-bottom: 20px;
+  border: 1px solid #395c70;
+  border-radius: 18px;
+  background: linear-gradient(110deg,#102a36,#151a30);
+}
+.trial-connection h2 { margin: 10px 0; font-size: clamp(21px,3vw,28px); }
+.trial-connection p { color: #c0d2dc; font-size: 14px; line-height: 1.8; margin: 0; }
+.trial-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.trial-connection [role=alert] { color: #ffb79c; }

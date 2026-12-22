@@ -12,8 +12,6 @@ reports/
 *.key
 *.pem
 *.key.der
-node_modules/
-.venv/
 .venv-verification/
 dist/
 .vite/

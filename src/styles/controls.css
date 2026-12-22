@@ -47,3 +47,24 @@
   .hero { display: flex; flex-direction: column; }
   .hero-scene { position: relative; inset: auto; min-height: 235px; flex: 1; }
 }
+
+.skip-link {
+  position: fixed;
+  inset: .5rem auto auto .5rem;
+  z-index: 20;
+  padding: .8rem 1rem;
+  color: #141629;
+  background: #d7cdff;
+  border-radius: 6px;
+  transform: translateY(-160%);
+}
+.skip-link:focus { transform: none; }
+#main-content:focus { outline: none; }
+.breadcrumb { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-actions { flex-shrink: 0; }
+@media (max-width: 700px) {
+  .mobile-nav { padding-block: 4px; column-gap: 12px; row-gap: 0; }
+  .mobile-nav button,.mobile-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .mobile-nav a[aria-current="page"] { color: #e3dcff; text-decoration: underline; text-underline-offset: 6px; }
+  .icon-button { min-width: 36px; min-height: 40px; }
+}

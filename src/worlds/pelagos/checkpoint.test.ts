@@ -9,7 +9,7 @@ afterAll(() => vi.unstubAllGlobals())
 
 // Exact bytes recovered by the Windows alpha.2 coordinator and verified
 // again with the standalone Rust CLI. Synthetic job and ephemeral public ID.
-const bytes = new Uint8Array(readFileSync('browser-tests/fixtures/pelagos-alpha2.json'))
+const bytes = new Uint8Array(readFileSync('tests/browser/fixtures/pelagos-alpha2.json'))
 const sha = '758d54294670cde7517461cd022c3debfb7b52c55bb272142fa6a083e709949c'
 const text = new TextDecoder().decode(bytes)
 

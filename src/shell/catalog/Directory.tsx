@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { filters, playable, selectWorlds, type Entry } from './worlds'
 import { WorldArt } from './WorldArt'
@@ -61,12 +60,17 @@ export function PlayableGrid() {
 
 export function WorldDirectory() {
   const [params, setParams] = useSearchParams()
-  const [search, setSearch] = useState('')
+  const search = (params.get('q') ?? '').slice(0, 64)
+  const updateSearch = (value: string) => {
+    const next = new URLSearchParams(params)
+    if (value) next.set('q', value.slice(0, 64))
+    else next.delete('q')
+    setParams(next, { replace: true })
+  }
   const filter = filters.find((f) => f.id === params.get('kind'))?.id ?? 'all'
   const visible = selectWorlds(filter, search)
   const reset = () => {
     setParams({})
-    setSearch('')
   }
   return (
     <>
@@ -81,7 +85,7 @@ export function WorldDirectory() {
             key={id}
             className={`filter-pill${filter === id ? ' selected' : ''}`}
             aria-pressed={filter === id}
-            onClick={() => setParams(id === 'all' ? {} : { kind: id })}
+            onClick={() => setParams({ ...(id === 'all' ? {} : { kind: id }), ...(search ? { q: search } : {}) })}
           >
             {label}
           </button>
@@ -94,7 +98,7 @@ export function WorldDirectory() {
             maxLength={64}
             aria-label="搜索世界"
             placeholder="按名称或玩法搜索"
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => updateSearch(event.target.value)}
           />
         </label>
       </div>

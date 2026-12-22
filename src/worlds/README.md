@@ -22,4 +22,4 @@ WebGL 初始化失败或运行中丢失上下文后，海岸和雪场可继续�
 
 节点写入结果不明时，在同一个标签页重新连接同一世界与主体，优先查询原操作。查询为空仍须保留原键。只有明确选择重试才可发回原字节。合成实验保存在会话存储中，关闭标签页可能丢失未决记录。该机制不提供设备迁移。
 
-在门户仓库运行 `pnpm test`。真实浏览器与 Rust 进程的准备步骤在[联合验证](../../docs/verification.md)。关键回归见[目录与视图恢复](../../browser-tests/directory.spec.ts)、[海岸](../../browser-tests/connected-world.spec.ts)、[雪场](../../browser-tests/connected-alpine.spec.ts)和[环礁](../../browser-tests/pelagos.spec.ts)。
+在门户仓库运行 `pnpm test`。真实浏览器与 Rust 进程的准备步骤在[联合验证](../../docs/verification.md)。关键回归见[目录与视图恢复](../../tests/browser/directory.spec.ts)、[海岸](../../tests/browser/connected-world.spec.ts)、[雪场](../../tests/browser/connected-alpine.spec.ts)和[环礁](../../tests/browser/pelagos.spec.ts)。

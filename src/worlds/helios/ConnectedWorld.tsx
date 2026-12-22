@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CompanionClient } from '../../protocol/companion'
+import { chooseTrialPlayer, isLocalTrial } from '../../protocol/trial'
 import type { WorldCommand, WorldView } from '../../protocol/world'
 import { GroundViewport } from '../shared/GroundViewport'
 import { initialSimulation, within } from '../shared/movement'
@@ -404,6 +405,48 @@ export function WorldConnection({ connected }: { connected: (client: CompanionCl
   const [capability, setCapability] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const open = async (create: () => CompanionClient | Promise<CompanionClient>, player?: 1 | 2) => {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const client = await create()
+      const session = await client.connect()
+      if (player && (session.host_profile !== 'helios-raft-host/1' || session.actor.some(byte => byte !== player))) {
+        throw new Error('试用身份与节点登记不符。')
+      }
+      const key = `wrp.alpha.pending.${JSON.stringify(session.world)}.${JSON.stringify(session.actor)}`
+      client.setPendingStorage((bytes) => {
+        if (bytes === null) sessionStorage.removeItem(key)
+        else sessionStorage.setItem(key, bytes)
+      })
+      const pending = sessionStorage.getItem(key)
+      if (pending) client.restorePending(pending)
+      connected(client)
+    } catch (cause) {
+      setError(player ? '试用节点暂时不可用。请确认启动窗口仍在运行，或重新启动本机体验包。'
+        : cause instanceof Error ? cause.message : '连接未完成')
+    } finally {
+      setBusy(false)
+    }
+  }
+  if (isLocalTrial(new URL(window.location.href))) return (
+    <section className="trial-connection" aria-labelledby="trial-title">
+      <div>
+        <span className="eyebrow">本机协作体验 · 3 个副本</span>
+        <h2 id="trial-title">一起建造海岸信标</h2>
+        <p>选择一位探索者，再加入共同世界。可以在第二个标签页选择另一位探索者。</p>
+        <p>临时身份仅用于这次体验。关闭启动窗口或 30 分钟后，世界和进度会清除。</p>
+      </div>
+      <div className="trial-actions">
+        <button className="primary-button" disabled={busy} onClick={() => void open(() => chooseTrialPlayer(1), 1)}>探索者一</button>
+        <button className="quiet-button" disabled={busy} onClick={() => void open(() => chooseTrialPlayer(2), 2)}>探索者二</button>
+        <a className="text-link" href="/world/helios?trial=1" target="_blank" rel="noopener noreferrer">打开另一个标签页 ↗</a>
+      </div>
+      {busy && <p role="status">正在向副本组确认身份…</p>}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  )
   return (
     <details className="world-connection">
       <summary>连接自己的 Rust 节点客户端</summary>
@@ -413,27 +456,7 @@ export function WorldConnection({ connected }: { connected: (client: CompanionCl
           event.preventDefault()
           const token = capability
           setCapability('')
-          setBusy(true)
-          setError('')
-          void (async () => {
-            try {
-              const client = new CompanionClient(address, token)
-              const session = await client.connect()
-              const key = `wrp.alpha.pending.${JSON.stringify(session.world)}.${JSON.stringify(session.actor)}`
-              client.setPendingStorage((bytes) => {
-                if (bytes === null) sessionStorage.removeItem(key)
-                else sessionStorage.setItem(key, bytes)
-              })
-              const pending = sessionStorage.getItem(key)
-              if (pending) client.restorePending(pending)
-              setCapability('')
-              connected(client)
-            } catch (cause) {
-              setError(cause instanceof Error ? cause.message : '连接未完成')
-            } finally {
-              setBusy(false)
-            }
-          })()
+          void open(() => new CompanionClient(address, token))
         }}
       >
         <label>

@@ -1,5 +1,7 @@
-import { useState, type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+
+import { origin, pageFor, pageTitle } from './routes'
 
 const nav = [
   { to: '/', icon: '◈', label: '发现' },
@@ -55,7 +57,7 @@ function Header({ title }: { title: string }) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
-        WRP <span>/</span> {title}
+        <NavLink to="/" aria-label="返回发现页">WRP</NavLink> <span>/</span> {title}
       </div>
       <div className="top-actions">
         <NavLink className="icon-button" aria-label="浏览世界目录" to="/worlds">
@@ -74,14 +76,31 @@ function Header({ title }: { title: string }) {
 
 export function Navigation({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { pathname } = useLocation()
+  const page = pageFor(pathname)
+  const content = useRef<HTMLDivElement>(null)
+  const previous = useRef(pathname)
+  useEffect(() => {
+    document.title = pageTitle(page)
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', origin + page.path)
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.description)
+    document.querySelector('meta[name="robots"]')?.setAttribute('content', (page.index ? 'index' : 'noindex') + ',follow')
+    if (previous.current !== pathname) {
+      previous.current = pathname
+      setMobileOpen(false)
+      content.current?.focus({ preventScroll: true })
+      document.documentElement.scrollTop = 0
+    }
+  }, [page, pathname])
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">跳到主要内容</a>
       <Sidebar />
       <main className="main-area">
-        <Header title="开放世界网络" />
+        <Header title={page.name} />
         <nav className="mobile-nav" aria-label="移动导航">
           <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen}>
-            ☰ 菜单
+            {mobileOpen ? '× 收起' : '☰ 菜单'}
           </button>
           {mobileOpen &&
             nav.map((item) => (
@@ -90,7 +109,7 @@ export function Navigation({ children }: { children: ReactNode }) {
               </NavLink>
             ))}
         </nav>
-        <div className="content-wrap">{children}</div>
+        <div ref={content} tabIndex={-1} id="main-content" className="content-wrap">{children}</div>
         <footer className="footer">
           <span>WRP · 开放、互通、由你选择运行者</span>
           <span>
