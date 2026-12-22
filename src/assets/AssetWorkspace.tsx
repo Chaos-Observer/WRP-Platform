@@ -1,3 +1,6 @@
+import { TrialPicker } from '../shell/suite/TrialPicker'
+import { inSuite } from '../protocol/suiteRoute'
+import { checkActor, pilotHex, pilotName } from '../protocol/trial'
 import '../styles/workspaces.css'
 import { useState } from 'react'
 import { AssetClient, type AssetAction, type AssetBalance } from '../protocol/assets'
@@ -83,12 +86,28 @@ export default function AssetWorkspace() {
       }
     })
   }
+  const suite = inSuite('assets')
+  if (suite && !client) return (
+    <TrialPicker service="assets" connect={async session => {
+      const next = await AssetClient.connect(session.address, session.capability)
+      checkActor(next.session.actor, session.player)
+      const initial = await next.balance(item)
+      setTarget(pilotHex(1))
+      setView(initial)
+      setPending(next.pending)
+      setClient(next)
+      setError('')
+      setStatus('已读取' + pilotName(session.player) + '的实验合金余额。')
+    }} />
+  )
   return (
     <div className="social-workspace">
       <section className="page-intro">
         <span className="eyebrow">YOUR ASSET NODE</span>
         <h1>个人资产实验室</h1>
-        <p>余额和原操作由独立 Rust 资产副本组维护。退出门户后，资产状态保留在所选节点。</p>
+        <p>{suite
+          ? '资产由三个本机副本共同维护。切换页面后仍可查看，结束本轮试用后清除。'
+          : '余额和原操作由独立 Rust 资产副本组维护。退出门户后，资产状态保留在所选节点。'}</p>
       </section>
       <div className="notice-panel">
         <span>◇</span>
@@ -128,6 +147,7 @@ export default function AssetWorkspace() {
         <>
           <section className="scope-card">
             <h2>已认证资产会话</h2>
+            {suite && <p>当前角色 · <b>{pilotName(client.session.actor[0] === 1 ? 1 : 2)}</b></p>}
             <p>
               主体 <code data-testid="asset-actor">{hex(client.session.actor)}</code>
             </p>
@@ -235,13 +255,18 @@ export default function AssetWorkspace() {
             </label>
             <label>
               目标主体
-              <input
+              {suite ? <select className="suite-choice" value={target} disabled={busy || pending}
+                onChange={event => setTarget(event.target.value)}>
+                {([1, 2] as const).map(id => <option key={id} value={pilotHex(id)}>
+                  {pilotName(id)}{id === client.session.actor[0] ? '（我）' : ''}
+                </option>)}
+              </select> : <input
                 value={target}
                 disabled={busy || pending}
                 onChange={(event) => setTarget(event.target.value)}
                 autoComplete="off"
                 placeholder="64 位十六进制标识"
-              />
+              />}
             </label>
             <div className="social-actions">
               {view?.may_issue && (

@@ -22,6 +22,7 @@ const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .sort((a, b) => a.path.localeCompare(b.path, 'en'))
 const manifest = {
   schema: 'wrp-static-web-release/1',
+  trialProfiles: ['wrp-local-trial/1', 'wrp-local-suite/1'],
   version: packageInfo.version,
   ...sourceInventory(),
   built: 'client-asset-inventory-only',

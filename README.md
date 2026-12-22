@@ -4,11 +4,13 @@
 
 **An open web client for worlds operated by their participants.** Explore three interactive environments in a browser, create a seeded island or connect a local Rust companion to a WRP node you choose. Identity, permissions, assets and shared state stay with the selected domains. Closing the portal leaves the nodes and independent clients running.
 
-**0.1.0-alpha.3 · Controlled preview.** Use synthetic data. The directory is static and makes no live availability claims. Public federation, production key custody and end-to-end encrypted messaging are outside this build.
+**0.1.0-alpha.4 · Controlled preview.** Use synthetic data. The directory is static and makes no live availability claims. Public federation, production key custody and end-to-end encrypted messaging are outside this build.
 
 ## Try the combined preview
 
-After checking the ZIP digest, extract the combined WRP build and run `Play.cmd` on Windows or `./bin/wrp-trial play` on Linux. Open the printed URL in two tabs, choose different pilots and join the same outpost. Collect samples separately, meet at the beacon and hand them to the builder. The Rust processes keep the shared state while the terminal is running. Press Enter to stop. This local session is disposable and requires no account or development tools.
+For a five-service trial, verify the combined ZIP digest and start `Suite.cmd` on Windows or `./bin/wrp-trial suite` on Linux. Two pilots can enter three worlds, transfer experimental alloy and try consent-based synthetic messaging. Five independent groups share one machine for up to 30 minutes. Each service authenticates its own sessions.
+
+For a smaller session, extract the verified combined WRP build and run `Play.cmd` on Windows or `./bin/wrp-trial play` on Linux. Open the printed URL in two tabs, choose different pilots and join the same outpost. Collect samples separately, meet at the beacon and hand them to the builder. The Rust processes keep the shared state while the terminal is running. Press Enter to stop. This local session is disposable and requires no account or development tools.
 
 Use `Check.cmd` or `./bin/wrp-trial check --report ../result.json` to run a single-machine crash recovery test. On the account page, the report reader checks the JSON in memory without uploading it.
 

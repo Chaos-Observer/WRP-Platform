@@ -2,6 +2,7 @@ import './pelagos.css'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import PelagosTerrain from './PelagosTerrain'
+import { inSuite } from '../../protocol/suiteRoute'
 import { ConnectedSurvey, SurveyConnection, places } from './ConnectedSurvey'
 import type { AccountSurvey, Resolution } from './accountSurvey'
 import {
@@ -97,6 +98,8 @@ function Region({initialSeed}:{initialSeed:number}){
     } finally { setBusy(false) }
   }
   if (connection) return <ConnectedSurvey {...connection} download={download} disconnect={() => setConnection(null)} />
+  if (inSuite('pelagos')) return <SurveyConnection disabled={busy} startOpen
+    connected={(client, initial) => setConnection({ client, initial })} />
   return <section className="playable-world reef">
     <div className="world-toolbar"><Link to="/worlds">← 世界目录</Link><span>本地生态调查 · 进度仅保存在本页</span></div>
     <SurveyConnection startOpen={params.get('connect') === 'account'} disabled={busy}

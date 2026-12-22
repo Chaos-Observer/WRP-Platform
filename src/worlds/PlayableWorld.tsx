@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { inSuite } from '../protocol/suiteRoute'
 import type { CompanionClient } from '../protocol/companion'
 import { ConnectedWorld, WorldConnection } from './helios/ConnectedWorld'
 import { AlpineSession } from './alpine/ConnectedAlpine'
@@ -21,7 +22,7 @@ export default function PlayableWorld({ alpine = false }: { alpine?: boolean }) 
   ) : (
     <>
       <WorldConnection connected={setClient} />
-      <LocalWorld />
+      {!inSuite('helios') && <LocalWorld />}
     </>
   )
 }

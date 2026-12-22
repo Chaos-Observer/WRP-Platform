@@ -7,6 +7,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { chromium, expect } from '@playwright/test'
+import { verifySuite } from './verify-suite.mjs'
+
+const suite = process.argv[2] === '--suite'
+assert.equal(process.argv.length, suite ? 3 : 2, 'Only --suite is supported')
 
 const bin = resolve(process.env.WRP_NODE_BIN_DIR || '../WRP/target/debug')
 async function prepareSite() {
@@ -24,7 +28,7 @@ async function prepareSite() {
 }
 const { site, scratch } = await prepareSite()
 const temporary = await mkdtemp(join(tmpdir(), 'wrp-play-accept-'))
-const child = spawn(join(bin, process.platform === 'win32' ? 'wrp-trial.exe' : 'wrp-trial'), ['play', site], {
+const child = spawn(join(bin, process.platform === 'win32' ? 'wrp-trial.exe' : 'wrp-trial'), [suite ? 'suite' : 'play', site], {
   env: { ...process.env, TEMP: temporary, TMP: temporary, TMPDIR: temporary },
   stdio: ['pipe', 'pipe', 'inherit'], windowsHide: true,
 })
@@ -33,14 +37,30 @@ let browser
 try {
   const lines = createInterface({ input: child.stdout })
   const [url] = await Promise.race([
-    once(lines, 'line', { signal: AbortSignal.timeout(60_000) }),
+    once(lines, 'line', { signal: AbortSignal.timeout(suite ? 150_000 : 60_000) }),
     exit.then(() => { throw Error('Native trial exited before readiness') }),
   ])
-  assert.match(url, /^http:\/\/127\.0\.0\.1:\d{1,5}\/world\/helios\?trial=1$/)
+  if (suite) assert.match(url, /^http:\/\/127\.0\.0\.1:\d{1,5}\/\?suite=1$/)
+  else assert.match(url, /^http:\/\/127\.0\.0\.1:\d{1,5}\/world\/helios\?trial=1$/)
   lines.close()
   browser = await chromium.launch({
     channel: process.env.WRP_BROWSER || 'chrome', headless: true, args: ['--enable-unsafe-swiftshader'],
   })
+  if (suite) await verifySuite(browser, url)
+  else await verifyHelios(browser, url)
+} finally {
+  await browser?.close()
+  if (child.exitCode === null && child.signalCode === null) child.stdin.end()
+  const deadline = setTimeout(() => child.kill(), suite ? 45_000 : 15_000)
+  const [code] = await exit.finally(() => clearTimeout(deadline))
+  if (scratch) await rm(scratch, { recursive: true, force: true })
+  assert.equal(code, 0, 'Launcher must shut down cleanly')
+  assert.deepEqual(await readdir(temporary), [], 'Launcher did not clean its temporary directory')
+  await rmdir(temporary)
+}
+console.log('PASS clean launcher shutdown and disposable identities')
+
+async function verifyHelios(browser, url) {
   const errors = []
   const tabs = []
   for (const [name, width] of [['探索者一', 1366], ['探索者二', 390]]) {
@@ -136,14 +156,4 @@ try {
   assert.equal((await second.request.post(new URL('/__wrp_trial/session', url).href, { data: '1' })).status(), 403)
   assert.deepEqual(errors, [])
   console.log('PASS synthetic users, shared state, tab exit, reload, safe session storage and policy')
-} finally {
-  await browser?.close()
-  if (child.exitCode === null && child.signalCode === null) child.stdin.end()
-  const deadline = setTimeout(() => child.kill(), 15000)
-  const [code] = await exit.finally(() => clearTimeout(deadline))
-  if (scratch) await rm(scratch, { recursive: true, force: true })
-  assert.equal(code, 0, 'Launcher must shut down cleanly')
-  assert.deepEqual(await readdir(temporary), [], 'Launcher did not clean its temporary directory')
-  await rmdir(temporary)
 }
-console.log('PASS clean launcher shutdown and disposable identities')

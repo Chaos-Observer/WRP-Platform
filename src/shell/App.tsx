@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { suiteRoute } from '../protocol/suiteRoute'
 import { Home } from './Home'
 import { Account } from './Account'
 import { Navigation } from './Navigation'
 import { WorldDirectory } from './catalog/Directory'
 
+const SuiteLayout = lazy(() => import('./suite/SuiteLayout'))
 const AssetWorkspace = lazy(() => import('../assets/AssetWorkspace'))
 const PlayableWorld = lazy(() => import('../worlds/PlayableWorld'))
 const SocialWorkspace = lazy(() => import('../social/SocialWorkspace'))
@@ -24,15 +26,12 @@ function MissingPage() {
 }
 
 export default function App() {
-  return (
-    <Navigation>
-      <Suspense
-        fallback={
-          <div className="loading-world" role="status">
-            正在载入页面…
-          </div>
-        }
-      >
+  // Subscribe to SPA navigation, but only the browser can supply the origin.
+  useLocation()
+  const route = suiteRoute(new URL(window.location.href))
+  const loading = <div className="loading-world" role="status">正在载入页面…</div>
+  const pages = (
+      <Suspense fallback={loading}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/worlds" element={<WorldDirectory />} />
@@ -47,6 +46,7 @@ export default function App() {
           <Route path="*" element={<MissingPage />} />
         </Routes>
       </Suspense>
-    </Navigation>
   )
+  if (route) return <Suspense fallback={loading}><SuiteLayout route={route}>{pages}</SuiteLayout></Suspense>
+  return <Navigation>{pages}</Navigation>
 }

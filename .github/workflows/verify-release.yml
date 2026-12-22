@@ -12,7 +12,7 @@ permissions:
 jobs:
   web-release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       WRP_BROWSER: chrome
       WRP_NODE_BIN_DIR: ${{ github.workspace }}/WRP/target/debug
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Chaos-Observer/WRP
-          ref: d80080789b13cd9bf5fd047f6cf6edd47c9ae8f2
+          ref: 633abdb803e033e224ec999052e5faaa61650d80
           path: WRP
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -57,7 +57,7 @@ jobs:
         working-directory: WRP-Platform
         run: pnpm check
         env:
-          WRP_CORE_SOURCE_REVISION: d80080789b13cd9bf5fd047f6cf6edd47c9ae8f2
+          WRP_CORE_SOURCE_REVISION: 633abdb803e033e224ec999052e5faaa61650d80
           WRP_REQUIRE_CLEAN: '1'
           WRP_PLATFORM_SOURCE_REVISION: ${{ github.sha }}
       - name: Check the Chrome channel on the runner
@@ -74,6 +74,9 @@ jobs:
       - name: Verify the packaged two-player trial
         working-directory: WRP-Platform
         run: pnpm verify:trial
+      - name: Verify the five independent service groups and two browsers
+        working-directory: WRP-Platform
+        run: pnpm verify:suite
       - name: Build and verify the deployable ZIP
         working-directory: WRP-Platform
         run: pnpm release:archive

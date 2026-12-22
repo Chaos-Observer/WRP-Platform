@@ -14,7 +14,7 @@ const out=mkdtempSync(resolve(artifacts,'nonpublic-web-'+Date.now()+'-'))
 console.log('Evidence',out)
 function inventory(){
   const files=['package.json','pnpm-lock.yaml','index.html','vite.config.ts','tsconfig.json','tsconfig.node.json','tsconfig.app.json',
-    'playwright.config.ts','playwright.production.config.ts','tools/verify_nonpublic_web.mjs','tools/static-site.ts','tools/check-site.mjs','tools/create-release-manifest.mjs','tools/release-sources.mjs','tools/web-inventory.ts','tools/verify-trial.mjs','tools/site_archive.py','pnpm-workspace.yaml'].map(path=>resolve(root,path))
+    'playwright.config.ts','playwright.production.config.ts','tools/verify_nonpublic_web.mjs','tools/static-site.ts','tools/check-site.mjs','tools/create-release-manifest.mjs','tools/release-sources.mjs','tools/web-inventory.ts','tools/verify-trial.mjs','tools/verify-suite.mjs','tools/site_archive.py','pnpm-workspace.yaml'].map(path=>resolve(root,path))
   for (const sub of ['src','tests/browser','public','deploy','../WRP/specs']) {
     for(const item of readdirSync(resolve(root,sub),{recursive:true,withFileTypes:true})){
       if(item.isFile())files.push(resolve(item.parentPath,item.name))
@@ -36,6 +36,7 @@ const steps = [
   ['development',browser],
   ['production',[...browser,'--config','playwright.production.config.ts']],
   ['two-player-trial',['tools/verify-trial.mjs']],
+  ['five-service-trial',['tools/verify-trial.mjs','--suite']],
 ]
 for(const [name,args] of steps){
   const start=Date.now()

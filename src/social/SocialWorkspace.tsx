@@ -1,3 +1,6 @@
+import { TrialPicker } from '../shell/suite/TrialPicker'
+import { inSuite } from '../protocol/suiteRoute'
+import { checkActor, pilotHex, pilotName } from '../protocol/trial'
 import '../styles/workspaces.css'
 import { useState } from 'react'
 import { SocialCompanionClient, SocialRejectedError, SYNTHETIC_ENVELOPE, type SocialCommand, type SocialDescription, type SocialPage, type SocialReply, type SocialScope } from '../protocol/social'
@@ -35,17 +38,26 @@ export default function SocialWorkspace() {
     catch (error) { setError(error instanceof SocialRejectedError ? `节点拒绝请求（${error.reason}）` : error instanceof Error ? error.message : '请求失败') }
     finally { setBusy(false); setPending(Boolean(client?.pending)) }
   }
+  async function activate(base: string, token: string, player?: 1 | 2) {
+    const next = new SocialCompanionClient(base, token)
+    const description = await next.connect()
+    if (player) {
+      if (!description.replicated) throw new Error('需要已登记的社交副本组。')
+      checkActor(description.actor, player)
+      setTarget(pilotHex(player === 1 ? 2 : 1))
+      setRoom('05'.repeat(16))
+    }
+    const storage = `wrp-social-pending/1/${hex(description.domain)}/${hex(description.actor)}` + (description.replicated ? `/raft/${hex(description.enrollment_policy)}` : '')
+    next.setPendingStorage(record => record === null ? sessionStorage.removeItem(storage) : sessionStorage.setItem(storage, record))
+    const record = sessionStorage.getItem(storage)
+    if (record) next.restorePending(record)
+    setClient(next); setSession(description); setPending(Boolean(next.pending)); setCapability(''); setStatus('社交节点已连接')
+  }
   async function connect() {
     if (busy) return
     setBusy(true); setError('')
     try {
-      const next = new SocialCompanionClient(address, capability)
-      const description = await next.connect()
-      const storage = `wrp-social-pending/1/${hex(description.domain)}/${hex(description.actor)}` + (description.replicated ? `/raft/${hex(description.enrollment_policy)}` : '')
-      next.setPendingStorage(record => record === null ? sessionStorage.removeItem(storage) : sessionStorage.setItem(storage, record))
-      const record = sessionStorage.getItem(storage)
-      if (record) next.restorePending(record)
-      setClient(next); setSession(description); setPending(Boolean(next.pending)); setCapability(''); setStatus('社交节点已连接')
+      await activate(address, capability)
     } catch (error) { setError(error instanceof Error ? error.message : '连接失败') }
     finally { setBusy(false) }
   }
@@ -69,6 +81,9 @@ export default function SocialWorkspace() {
       setPage(next); setStatus('已读取本次邮箱页，尚无送达或已读回执')
     })
   }
+  const suite = inSuite('social')
+  if (suite && !client) return <TrialPicker service="social"
+    connect={session => activate(session.address, session.capability, session.player)} />
   const locked = busy || pending
   return <div className="social-workspace">
     <section className="page-intro"><span className="eyebrow">YOUR SOCIAL NODE</span><h1>社区与消息</h1><p>关系、邀请和邮箱由你选择的 Rust 社交节点维护。门户只连接用户自有的本机伴随客户端。</p></section>
@@ -79,12 +94,12 @@ export default function SocialWorkspace() {
       <label>社交私密会话口令<input aria-label="社交私密会话口令" type="password" value={capability} onChange={event => setCapability(event.target.value)} autoComplete="off" /></label>
       <button className="primary-button" disabled={busy}>验证并连接社交节点</button>
     </form> : <>
-      <section className="scope-card social-session"><span className="eyebrow">SOCIAL NODE CONNECTED</span><h2>已认证的社交会话</h2><p>服务剖面 <code>{session!.host_profile}</code></p>{session?.replicated && <p data-testid="social-quorum">多数派确认 · 自动选择已登记节点 · 编码状态上限 {session.maximum_encoded_state_bytes} 字节</p>}<p>当前主体 <code data-testid="social-actor">{hex(session!.actor)}</code></p><p>服务域 <code>{hex(session!.domain)}</code></p><button className="quiet-button" disabled={busy || pending} onClick={() => { setClient(null); setSession(null); setPage(null); setRelation(null); setRole(null); setStatus('已断开本页社交会话') }}>断开本页连接</button></section>
+      <section className="scope-card social-session"><span className="eyebrow">SOCIAL NODE CONNECTED</span><h2>已认证的社交会话</h2>{suite && <p>当前角色 · <b>{pilotName(session!.actor[0] === 1 ? 1 : 2)}</b></p>}<p>服务剖面 <code>{session!.host_profile}</code></p>{session?.replicated && <p data-testid="social-quorum">多数派确认 · 自动选择已登记节点 · 编码状态上限 {session.maximum_encoded_state_bytes} 字节</p>}<p>当前主体 <code data-testid="social-actor">{hex(session!.actor)}</code></p><p>服务域 <code>{hex(session!.domain)}</code></p><button className="quiet-button" disabled={busy || pending} onClick={() => { setClient(null); setSession(null); setPage(null); setRelation(null); setRole(null); setStatus('已断开本页社交会话') }}>断开本页连接</button></section>
       {pending && <section className="notice-panel social-pending"><span>◷</span><div><strong>原操作等待确认</strong><p>继续保留原键与原字节。未找到接受记录时仍可按原键重试。关系命令与合成测试信封的恢复记录保存在本标签页。</p><button disabled={busy} onClick={() => void run(async () => { setStatus(outcome(await client.lookupPending())) })}>查询原社交操作</button><button disabled={busy} onClick={() => void run(async () => { setStatus(outcome(await client.retryPending())) })}>按原字节重试社交操作</button></div></section>}
-      <div className="social-grid"><section className="scope-card"><span className="eyebrow">CONSENT AND RELATIONSHIPS</span><h2>关系与同意</h2><label>目标主体标识<input aria-label="目标主体标识" value={target} disabled={busy} onChange={event => { setTarget(event.target.value); setRelation(null) }} placeholder="64 位十六进制标识" autoComplete="off" spellCheck={false} /></label>
+      <div className="social-grid"><section className="scope-card"><span className="eyebrow">CONSENT AND RELATIONSHIPS</span><h2>关系与同意</h2>{suite ? <p>联系对象 · <b>{pilotName(session!.actor[0] === 1 ? 2 : 1)}</b></p> : <label>目标主体标识<input aria-label="目标主体标识" value={target} disabled={busy} onChange={event => { setTarget(event.target.value); setRelation(null) }} placeholder="64 位十六进制标识" autoComplete="off" spellCheck={false} /></label>}
         <div className="social-actions"><button disabled={locked} onClick={() => void run(async () => { setRelation(null); setRelation(await client.relationship(parseHex(target, 32))) })}>读取本人关系</button><button disabled={locked} onClick={() => void mutate(() => ({ Follow: parseHex(target, 32) }))}>关注目标</button><button disabled={locked} onClick={() => void mutate(() => ({ Unfollow: parseHex(target, 32) }))}>取消关注目标</button><button disabled={locked} onClick={() => void mutate(() => ({ Block: parseHex(target, 32) }))}>屏蔽目标</button><button disabled={locked} onClick={() => void mutate(() => ({ Unblock: parseHex(target, 32) }))}>解除屏蔽目标</button></div>
         {relation && <p data-testid="social-relationship">关注 {relation.following ? '是' : '否'} · 屏蔽 {relation.blocked ? '是' : '否'}</p>}<p>关注允许目标向你发送信封。解除屏蔽后需要重新关注。界面只查询你自己的选择。</p><button disabled={locked} onClick={() => void mutate(() => ({ Direct: { to: parseHex(target, 32), envelope_base64: SYNTHETIC_ENVELOPE } }))}>发送合成私信测试</button>
-      </section><section className="scope-card"><span className="eyebrow">INVITATION AND MEMBERSHIP</span><h2>社区房间</h2><label>房间标识<input aria-label="房间标识" value={room} disabled={busy} onChange={event => { setRoom(event.target.value); setRole(null); setPage(null) }} placeholder="32 位十六进制标识" autoComplete="off" spellCheck={false} /></label><button disabled={locked} onClick={() => { setRoom(hex(Array.from(crypto.getRandomValues(new Uint8Array(16))))); setRole(null); setPage(null) }}>生成房间标识</button>
+      </section><section className="scope-card"><span className="eyebrow">INVITATION AND MEMBERSHIP</span><h2>社区房间</h2>{suite ? <p>协作房间 · <b>前哨观测队</b></p> : <label>房间标识<input aria-label="房间标识" value={room} disabled={busy} onChange={event => { setRoom(event.target.value); setRole(null); setPage(null) }} placeholder="32 位十六进制标识" autoComplete="off" spellCheck={false} /></label>}<button disabled={locked} onClick={() => { setRoom(hex(Array.from(crypto.getRandomValues(new Uint8Array(16))))); setRole(null); setPage(null) }}>生成房间标识</button>
         <div className="social-actions"><button disabled={locked} onClick={() => void run(async () => { setRole(null); setRole(await client.roomRole(parseHex(room, 16))) })}>读取本人群角色</button><button disabled={locked} onClick={() => void mutate(() => ({ CreateRoom: parseHex(room, 16) }))}>创建房间</button><button disabled={locked} onClick={() => void mutate(() => ({ Invite: { room: parseHex(room, 16), member: parseHex(target, 32) } }))}>邀请目标加入</button><button disabled={locked} onClick={() => void mutate(() => ({ AcceptInvite: parseHex(room, 16) }))}>接受房间邀请</button><button disabled={locked} onClick={() => void mutate(() => ({ LeaveRoom: parseHex(room, 16) }))}>退出房间</button><button disabled={locked} onClick={() => void mutate(() => ({ RemoveMember: { room: parseHex(room, 16), member: parseHex(target, 32) } }))}>移除目标成员</button></div>
         {role && <p data-testid="social-room-role">当前角色 {role}</p>}<p>邀请需要对方接受。群消息只开放最新一次入群后的历史，退出或被移除后读取会被拒绝。</p><button disabled={locked} onClick={() => void mutate(() => ({ Post: { room: parseHex(room, 16), envelope_base64: SYNTHETIC_ENVELOPE } }))}>发送合成群消息测试</button>
       </section></div>

@@ -1,3 +1,6 @@
+import { TrialPicker } from '../../shell/suite/TrialPicker'
+import { inSuite } from '../../protocol/suiteRoute'
+import { checkActor } from '../../protocol/trial'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { SurveyClient, type SurveyAction, type SurveyView } from '../../protocol/alpine'
 import { GroundViewport } from '../shared/GroundViewport'
@@ -24,6 +27,13 @@ export function AlpineSession({ children }: { children: ReactNode }) {
     }
   }
   if (client) return <Expedition client={client} leave={() => setClient(null)} />
+  if (inSuite('alpine')) return (
+    <TrialPicker service="alpine" connect={async session => {
+      const next = await SurveyClient.connect(session.address, session.capability)
+      checkActor(next.session.actor, session.player)
+      setClient(next)
+    }} />
+  )
   return (
     <>
       <details className="scope-card">

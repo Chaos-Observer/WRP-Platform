@@ -1,3 +1,6 @@
+import { TrialPicker } from '../../shell/suite/TrialPicker'
+import { inSuite } from '../../protocol/suiteRoute'
+import { checkActor } from '../../protocol/trial'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CompanionClient } from '../../protocol/companion'
 import { chooseTrialPlayer, isLocalTrial } from '../../protocol/trial'
@@ -414,24 +417,28 @@ export function WorldConnection({ connected }: { connected: (client: CompanionCl
   const [capability, setCapability] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const activate = async (client: CompanionClient, player?: 1 | 2) => {
+    const session = await client.connect()
+    if (player && session.host_profile !== 'helios-raft-host/2') {
+      throw new Error('试用身份与节点登记不符。')
+    }
+    if (player) checkActor(session.actor, player)
+    const key = `wrp.alpha.pending.${JSON.stringify(session.world)}.${JSON.stringify(session.actor)}`
+    client.setPendingStorage((bytes) => {
+      if (bytes === null) sessionStorage.removeItem(key)
+      else sessionStorage.setItem(key, bytes)
+    })
+    const pending = sessionStorage.getItem(key)
+    if (pending) client.restorePending(pending)
+    connected(client)
+  }
   const open = async (create: () => CompanionClient | Promise<CompanionClient>, player?: 1 | 2) => {
     if (busy) return
     setBusy(true)
     setError('')
     try {
       const client = await create()
-      const session = await client.connect()
-      if (player && (session.host_profile !== 'helios-raft-host/2' || session.actor.some(byte => byte !== player))) {
-        throw new Error('试用身份与节点登记不符。')
-      }
-      const key = `wrp.alpha.pending.${JSON.stringify(session.world)}.${JSON.stringify(session.actor)}`
-      client.setPendingStorage((bytes) => {
-        if (bytes === null) sessionStorage.removeItem(key)
-        else sessionStorage.setItem(key, bytes)
-      })
-      const pending = sessionStorage.getItem(key)
-      if (pending) client.restorePending(pending)
-      connected(client)
+      await activate(client, player)
     } catch (cause) {
       setError(player ? '试用节点暂时不可用。请确认启动窗口仍在运行，或重新启动本机体验包。'
         : cause instanceof Error ? cause.message : '连接未完成')
@@ -439,6 +446,10 @@ export function WorldConnection({ connected }: { connected: (client: CompanionCl
       setBusy(false)
     }
   }
+  if (inSuite('helios')) return (
+    <TrialPicker service="helios" connect={session =>
+      activate(new CompanionClient(session.address, session.capability), session.player)} />
+  )
   if (isLocalTrial(new URL(window.location.href))) return (
     <section className="trial-connection" aria-labelledby="trial-title">
       <div>

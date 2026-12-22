@@ -1,3 +1,6 @@
+import { TrialPicker } from '../../shell/suite/TrialPicker'
+import { inSuite } from '../../protocol/suiteRoute'
+import { checkActor } from '../../protocol/trial'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AccountSurvey, type Resolution } from './accountSurvey'
 import { generatePelagos, PELAGOS_PROFILE } from './pelagos'
@@ -14,6 +17,15 @@ export function SurveyConnection({ connected, disabled, startOpen }: {
   const [capability, setCapability] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
+  if (inSuite('pelagos')) return (
+    <TrialPicker service="pelagos" disabled={disabled} connect={async session => {
+      const client = new AccountSurvey(session.address, session.capability, sessionStorage)
+      const result = await client.refresh()
+      checkActor(client.view?.account, session.player)
+      checkActor(client.view?.device, session.player)
+      connected(client, result)
+    }} />
+  )
   return (
     <details className="reef-connection" open={startOpen || undefined}>
       <summary>使用已登记的账户参与共同调查</summary>
