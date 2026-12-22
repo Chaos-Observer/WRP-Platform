@@ -11,30 +11,34 @@ permissions:
 
 jobs:
   web-release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
+    env:
+      WRP_BROWSER: chrome
+      WRP_NODE_BIN_DIR: ${{ github.workspace }}/WRP/target/debug
+      WRP_PYTHON: python
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           path: WRP-Platform
           persist-credentials: false
       - name: Check out the protocol and runtime for this portal release
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Chaos-Observer/WRP
           ref: d80080789b13cd9bf5fd047f6cf6edd47c9ae8f2
           path: WRP
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
         with:
           package_json_file: WRP-Platform/package.json
-      - uses: dtolnay/rust-toolchain@master
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: 1.89.0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
       - name: Install Python fixture and audit dependencies
@@ -56,32 +60,25 @@ jobs:
           WRP_CORE_SOURCE_REVISION: d80080789b13cd9bf5fd047f6cf6edd47c9ae8f2
           WRP_REQUIRE_CLEAN: '1'
           WRP_PLATFORM_SOURCE_REVISION: ${{ github.sha }}
-      - name: Install browser for route and security acceptance
+      - name: Check the Chrome channel on the runner
         working-directory: WRP-Platform
-        run: pnpm exec playwright install --with-deps chromium
+        run: |
+          google-chrome --version
+          node node_modules/@playwright/test/cli.js --version
       - name: Verify production routes, security and connected node behavior
         working-directory: WRP-Platform
         run: pnpm test:browser:production
-        env:
-          WRP_BROWSER: chromium
       - name: Verify connected Rust nodes and portal independence
         working-directory: WRP-Platform
         run: pnpm test:browser
-        env:
-          WRP_BROWSER: chromium
-          WRP_NODE_BIN_DIR: ../WRP/target/debug
-          WRP_PYTHON: python
       - name: Verify the packaged two-player trial
         working-directory: WRP-Platform
         run: pnpm verify:trial
-        env:
-          WRP_BROWSER: chromium
-          WRP_NODE_BIN_DIR: ../WRP/target/debug
       - name: Build and verify the deployable ZIP
         working-directory: WRP-Platform
         run: pnpm release:archive
       - name: Export verified static-site candidate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: wrp-platform-dist
           path: WRP-Platform/artifacts/release/
