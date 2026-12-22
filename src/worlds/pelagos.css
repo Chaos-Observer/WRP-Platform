@@ -14,5 +14,9 @@
 .reef button:disabled{cursor:default}
 .reef code,.content-result li,.content-result h3,.content-studio [role=status]{overflow-wrap:anywhere}
 .reef .content-result{margin-bottom:14px}
+.reef .checkpoint-hash{flex:1 1 280px}
+.reef .checkpoint-hash input{font-family:monospace}
+.reef .checkpoint-report{overflow-wrap:anywhere;margin-bottom:0}
+.reef .primary-button:disabled{opacity:.55}
 .card-pelagos .world-art{background:radial-gradient(ellipse at 60% 44%,#3d9976 0%,#217583 38%,#092042 81%)}
 .card-pelagos .planet{background:radial-gradient(circle at 30% 26%,#d6f5df,#3ba8a8 50%,#163f65);color:white}

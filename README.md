@@ -1,5 +1,13 @@
 # WRP Platform
 
+## 从 WRP Link 进入 3D 环礁
+
+在「连接节点」页下载 [WRP Link alpha.2](https://github.com/Chaos-Observer/WRP/releases/tag/wrp-link-v0.1.0-alpha.2)。未签名预发布仅供合成数据试验。两台设备运行 Worker，第三台运行 Survey。邀请码只在原生客户端中交换。
+
+完成后打开「世界目录 → 沧海环礁 → 载入 WRP Link 三机调查」。选择任一节点保存的 `checkpoint.json`，另从可信渠道取得发起者 `WRP_RECOVERED` 行中 `sha256=` 后的 64 位摘要。载入后北部泻湖已恢复，可继续调查并保存 `survey.json`。关闭门户后，使用独立的 `wrp-pelagos replay 种子` 从标准输入读取调查记录。
+
+页面加载后可断网核验。浏览器最多读取 16 KiB，独立重建地形与操作，逐字节匹配原生客户端输出。失败和取消均保留原进度。摘要不证明节点身份、存储期限或多数派确认。浏览器测试使用本机三个独立进程生成的合成样本，跨设备结果见 [WRP 实测记录](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/experiments/wrp-link/three-host-alpha2.json)。
+
 ## TypeScript Web application
 
 The first-party application shell lives in [`src/shell/App.tsx`](src/shell/App.tsx). It includes public discovery, a clearly marked world directory preview, identity-node connection UI, community and inbox connections to a user-owned Rust social companion, creator space, and a separate lazily loaded [interactive Helios scene](src/worlds/PlayableWorld.tsx). It is a product foundation and local 3D interaction prototype. It does not yet connect identity or runtime state to a production node.

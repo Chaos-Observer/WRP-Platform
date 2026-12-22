@@ -23,6 +23,8 @@ describe('WRP platform shell', () => {
     expect(screen.getByRole('heading', { name: '连接你的节点' })).toBeInTheDocument()
     expect(screen.getByText(/尚未完成/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /打开共同世界连接/ })).toHaveAttribute('href', '/world/helios')
+    expect(screen.getByRole('link', { name: /下载 WRP Link/ })).toHaveAttribute('href', 'https://github.com/Chaos-Observer/WRP/releases/tag/wrp-link-v0.1.0-alpha.2')
+    expect(screen.getByRole('link', { name: /在沧海环礁载入检查点/ })).toHaveAttribute('href', '/world/pelagos')
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 

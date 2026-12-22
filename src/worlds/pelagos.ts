@@ -88,6 +88,37 @@ export function decodeSurveyRecord(raw: string): { seed: number; history: Survey
   const record = z.strictObject({ profile: z.literal(PELAGOS_PROFILE), seed: surveyIntent.shape.seed, history: z.unknown() }).parse(parsed)
   return { seed: record.seed, history: restoreSurvey(record.seed, record.history) }
 }
+export const CHECKPOINT_LIMIT = 16 * 1024
+const checkpointHeader = z.object({
+  profile: z.literal('wrp-pelagos-checkpoint/1'),
+  actor,
+  job: z.strictObject({
+    seed: surveyIntent.shape.seed, site: surveyIntent.shape.site,
+    sample: operation, restore: operation,
+  }),
+})
+
+// Reproduce wrp-link --survey-verify byte for byte. Never render an
+// unverified height map or accept supplied operations on their own.
+export async function verifyCheckpoint(bytes: Uint8Array, expected: string) {
+  if (bytes.length > CHECKPOINT_LIMIT || !/^[a-f0-9]{64}$/i.test(expected)) throw Error('检查点大小或摘要格式无效')
+  const digest = await contentDigest(bytes)
+  if (digest !== expected.toLowerCase()) throw Error('检查点摘要不一致')
+  const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+  const raw: unknown = JSON.parse(text)
+  rejectDuplicateKeys(text)
+  const { profile, actor, job } = checkpointHeader.parse(raw)
+  const { seed, site } = job
+  const history = restoreSurvey(seed, [
+    { seed, actor, operation: job.sample, site, action: 'Sample', expected_revision: 0 },
+    { seed, actor, operation: job.restore, site, action: 'Restore', expected_revision: 1 },
+  ])
+  if (text !== JSON.stringify({ profile, actor, job, history, scene: generatePelagos(seed) })) {
+    throw Error('检查点与任务重放结果不一致')
+  }
+  return { seed, history, digest }
+}
+
 export async function pelagosPackage(seed: number): Promise<{ manifest: ContentManifest; scene: string; digest: string }> {
   const scene = JSON.stringify(generatePelagos(seed))
   const data = new TextEncoder().encode(scene)

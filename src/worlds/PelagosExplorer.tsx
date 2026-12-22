@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import PelagosTerrain from './PelagosTerrain'
 import {
   generatePelagos, parsePelagosSeed, applySurvey, decodeSurveyRecord,
-  pelagosPackage, PELAGOS_PROFILE, type SurveyIntent,
+  pelagosPackage, PELAGOS_PROFILE, CHECKPOINT_LIMIT, verifyCheckpoint, type SurveyIntent,
 } from './pelagos'
 
 function download(name:string, data:string) {
@@ -27,6 +27,9 @@ function Region({initialSeed}:{initialSeed:number}){
   const [seed,setSeed]=useState(initialSeed)
   const [history,setHistory]=useState<SurveyIntent[]>([])
   const [notice,setNotice]=useState('选择一处调查点，采集水样后恢复栖息地。')
+  const [expected,setExpected]=useState('')
+  const [checkpoint,setCheckpoint]=useState<File>()
+  const [report,setReport]=useState('')
   const [busy,setBusy]=useState(false)
   const [content,setContent]=useState<Awaited<ReturnType<typeof pelagosPackage>>>()
   const scene=useMemo(()=>generatePelagos(seed),[seed])
@@ -44,7 +47,7 @@ function Region({initialSeed}:{initialSeed:number}){
       const next=parsePelagosSeed(input)
       if(next===seed){setNotice('种子相同，保留本地调查进度。');return}
       if(history.length && !window.confirm('切换区域将替换本页进度。已保存调查记录吗？'))return
-      setSeed(next);setHistory([]);setNotice('已生成新区域。')
+      setSeed(next);setHistory([]);setReport('');setNotice('已生成新区域。')
     } catch {setNotice('请输入 0 至 4294967295 的十进制整数，不含前导零。')}
   }
   function interact(site:number){
@@ -62,10 +65,32 @@ function Region({initialSeed}:{initialSeed:number}){
       if(file.size>8192)throw Error()
       const record=decodeSurveyRecord(new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer()))
       if(history.length && !window.confirm('用所选记录替换本页进度？'))return
-      setInput(String(record.seed));setSeed(record.seed);setHistory(record.history)
+      setInput(String(record.seed));setSeed(record.seed);setHistory(record.history);setReport('')
       setNotice('已从种子重建地形并重放 '+record.history.length+' 条本地操作。')
     } catch {setNotice('记录无效，原区域与调查进度已保留。')}
     finally {setBusy(false)}
+  }
+  async function importCheckpoint() {
+    if (!checkpoint || busy) return
+    setBusy(true)
+    try {
+      if (checkpoint.size > CHECKPOINT_LIMIT) {
+        setReport('检查点超过 16 KiB，已保留当前进度。')
+        return
+      }
+      const result = await verifyCheckpoint(new Uint8Array(await checkpoint.arrayBuffer()), expected.trim())
+      if (history.length && !window.confirm('用核验后的检查点替换本页进度？')) {
+        setReport('已取消，保留当前进度。')
+        return
+      }
+      setSeed(result.seed)
+      setInput(String(result.seed))
+      setHistory(result.history)
+      setReport('已核验并载入原始检查点 · SHA-256 ' + result.digest)
+      setNotice('已重放采样与恢复。可以继续调查，新增操作只保存在本页。')
+    } catch {
+      setReport('核验失败，已保留当前进度。请检查文件、摘要和浏览器的 Web Crypto 支持。')
+    } finally { setBusy(false) }
   }
   return <section className="playable-world reef">
     <div className="world-toolbar"><Link to="/worlds">← 世界目录</Link><span>本地生态调查 · 进度仅保存在本页</span></div>
@@ -89,6 +114,19 @@ function Region({initialSeed}:{initialSeed:number}){
         }}/></label>
       </aside>
     </div>
+    <section className="content-result">
+      <h2>载入 WRP Link 三机调查</h2>
+      <p>选择任一参与者保存的 checkpoint.json，从可信渠道取得发起者 WRP_RECOVERED 行中的 64 位十六进制摘要。核验在本机完成，只确认内容一致，无法证明节点身份或在线状态。</p>
+      <div className="reef-tools">
+        <label>检查点文件<input type="file" accept=".json" disabled={busy} onChange={e=>{
+          setCheckpoint(e.target.files?.[0]);setReport('')
+        }}/></label>
+        <label className="checkpoint-hash">预期检查点 SHA-256<input value={expected} autoComplete="off" disabled={busy}
+          spellCheck={false} onChange={e=>{setExpected(e.target.value);setReport('')}}/></label>
+        <button className="primary-button" disabled={busy||!checkpoint||!expected.trim()} onClick={importCheckpoint}>核验并载入</button>
+      </div>
+      <p aria-live="polite" className="checkpoint-report">{report}</p>
+    </section>
     <section className="content-result">
       <h2>带走这片环礁</h2>
       <div className="reef-tools">
