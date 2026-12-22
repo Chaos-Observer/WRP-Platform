@@ -1,15 +1,21 @@
 import * as THREE from 'three'
+import { resolution } from './renderBudget'
 
 /** One camera per mounted scene. No movement or operation state is stored here. */
 export function bindCamera(
   target: HTMLDivElement,
   renderer: THREE.WebGLRenderer,
   camera: THREE.PerspectiveCamera,
+  compact: boolean,
 ) {
+  let revision = 0
   const resize = () => {
-    camera.aspect = Math.max(1, target.clientWidth) / Math.max(1, target.clientHeight)
+    const width = Math.max(1, target.clientWidth)
+    const height = Math.max(1, target.clientHeight)
+    camera.aspect = width / height
     camera.updateProjectionMatrix()
-    renderer.setSize(Math.max(1, target.clientWidth), Math.max(1, target.clientHeight), false)
+    renderer.setDrawingBufferSize(width, height, resolution(width, height, window.devicePixelRatio, compact))
+    revision++
   }
   const observer = new ResizeObserver(resize)
   observer.observe(target)
@@ -25,6 +31,7 @@ export function bindCamera(
   }
   const drag = (event: PointerEvent) => {
     if (!pointer || pointer.id !== event.pointerId) return
+    revision++
     yaw -= (event.clientX - pointer.x) * 0.006
     pitch = THREE.MathUtils.clamp(pitch + (event.clientY - pointer.y) * 0.004, 0.18, 1.1)
     pointer.x = event.clientX
@@ -35,6 +42,7 @@ export function bindCamera(
   }
   const zoom = (event: WheelEvent) => {
     event.preventDefault()
+    revision++
     distance = THREE.MathUtils.clamp(distance + event.deltaY * 0.008, 4, 19)
   }
   const cameraKey = (event: KeyboardEvent) => {
@@ -58,7 +66,8 @@ export function bindCamera(
         0.18,
         1.1,
       )
-    }
+    } else return
+    revision++
   }
   target.addEventListener('keydown', cameraKey, true)
   renderer.domElement.style.touchAction = 'none'
@@ -95,5 +104,5 @@ export function bindCamera(
     renderer.domElement.removeEventListener('lostpointercapture', up)
     renderer.domElement.removeEventListener('wheel', zoom)
   }
-  return { follow, dispose }
+  return { follow, dispose, revision: () => revision }
 }

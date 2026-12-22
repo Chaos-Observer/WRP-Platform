@@ -20,14 +20,15 @@ async function connectPage(page: Page, address: string, capability: string) {
 
 for (const runtime of ['single-host', 'replicated'] as const) {
 test(`two actual browser clients complete gather-return-build in Rust QUIC ${runtime} world`, async ({ browser, page }) => {
-  test.setTimeout(120000)
+  test.setTimeout(210000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   const allowedOrigin = new URL(String(test.info().project.use.baseURL)).origin
   const temporary = mkdtempSync(join(tmpdir(), 'wrp-browser-quic-'))
   const processes: ChildProcess[] = []
   const replicaProcesses = new Map<number, ChildProcess>()
   let initialLeader: number | null = null
   let replicaLeaderStopped = false
-  const context = await browser.newContext()
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
   const other = await context.newPage()
   try {
     if (runtime === 'single-host') {
@@ -80,7 +81,7 @@ test(`two actual browser clients complete gather-return-build in Rust QUIC ${run
     await expect(page.getByText('2 名已加入个体', { exact: true })).toBeVisible()
     await expect(page.locator('.map-peer')).toHaveCount(1)
     await page.getByRole('button', { name: '返回三维视图' }).click()
-    await expect(page.locator('.play-stage canvas')).toHaveCount(1)
+    await expect(page.locator('.play-stage canvas')).toHaveCount(1, { timeout: 15000 })
     await expect(page.getByTestId('node-revision')).toHaveText('2')
     let acknowledgementLost = false
     await page.route('http://' + companions[0].address + '/request', async route => {

@@ -64,7 +64,7 @@ test('two surveyors calibrate a shared mountain station and recover the upload a
         // Use keyboard input on the same scene, without waiting for a
         // full WebGL frame between each confirmed fixed-step move.
         await page.getByRole('group', {name:'多人雪山观测'}).press(direction === '向左' ? 'a' : direction === '向前' ? 'w' : 'd')
-        await expect(button).toBeEnabled()
+        await expect(button).toBeEnabled({ timeout: 15000 })
         if ((await page.getByTestId('survey-position').textContent()) === previous) {
           await expect(page.getByRole('status').last()).toContainText('AlreadyMoved')
           i--

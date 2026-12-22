@@ -3,16 +3,10 @@ import { stations } from '../alpine/alpine'
 import { RESOURCES } from '../helios/simulation'
 import { bindCamera } from './camera'
 import { box, cylinder, mat } from './geometry'
-import { type Point, type Simulation } from './movement'
+import { type Projection, stillView } from './renderBudget'
 import { atmosphere, groundHeight, headland } from './landscape'
 import { duneGrass, pineForest } from './vegetation'
 import { makeWalker, type Walker } from './walker'
-
-interface Projection {
-  state: Simulation
-  joined: boolean
-  nearby: readonly { id: string; position: Point }[]
-}
 
 /** Visual geometry and interpolation never mutate simulation or node state. */
 export function createGroundScene(
@@ -21,12 +15,12 @@ export function createGroundScene(
   alpine: boolean,
   onFailure: () => void,
 ) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+  const compact = navigator.hardwareConcurrency <= 4 || window.matchMedia('(update: slow)').matches
+  const renderer = new THREE.WebGLRenderer({ antialias: !compact, powerPreference: 'low-power' })
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !compact
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   renderer.domElement.setAttribute(
     'aria-label',
@@ -48,7 +42,7 @@ export function createGroundScene(
   scene.add(new THREE.HemisphereLight('#bed9f5', '#9a8d78', 1.72))
   const sun = new THREE.DirectionalLight(alpine ? '#fff1e1' : '#ffdeb4', alpine ? 3.2 : 3.65)
   sun.position.set(-35, 23, -28)
-  sun.castShadow = true
+  sun.castShadow = !compact
   sun.shadow.mapSize.set(1024, 1024)
   Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 95 })
   sun.shadow.normalBias = 0.035
@@ -78,9 +72,10 @@ export function createGroundScene(
   soil.colorSpace = THREE.SRGBColorSpace
   soil.wrapS = soil.wrapT = THREE.RepeatWrapping
   soil.repeat.set(44, 44)
-  soil.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+  soil.anisotropy = Math.min(compact ? 1 : 4, renderer.capabilities.getMaxAnisotropy())
   textures.add(soil)
-  const groundGeometry = new THREE.PlaneGeometry(160, 160, 100, 100)
+  const grid = compact ? 64 : 100
+  const groundGeometry = new THREE.PlaneGeometry(160, 160, grid, grid)
   groundGeometry.rotateX(-Math.PI / 2)
   const vertices = groundGeometry.getAttribute('position')
   const colors: number[] = []
@@ -102,7 +97,7 @@ export function createGroundScene(
   groundGeometry.computeVertexNormals()
   const ground = new THREE.Mesh(
     groundGeometry,
-    new THREE.MeshStandardMaterial({ vertexColors: true, map: soil, bumpMap: soil, bumpScale: alpine ? 0.006 : 0.018, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ vertexColors: true, map: soil, bumpMap: compact ? null : soil, bumpScale: alpine ? 0.006 : 0.018, roughness: 1 }),
   )
   ground.receiveShadow = true
   scene.add(ground)
@@ -166,8 +161,8 @@ export function createGroundScene(
       cylinder(scene, 0.045, 0.045, 1.2, [panel.position.x + offset, 0.6, panel.position.z], frameMetal, 8)
   }
   // Instancing keeps repeated scenery inside a fixed draw-call budget.
-  const pebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.17, 1), mat('#7d8176', 1), 260)
-  for (let i = 0; i < 260; i++) {
+  const pebbles = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.17, compact ? 0 : 1), mat('#7d8176', 1), compact ? 96 : 260)
+  for (let i = 0; i < pebbles.count; i++) {
     let x = (random() - 0.5) * 80,
       z = (random() - 0.5) * 55
     if (Math.hypot(x, z) < 7) {
@@ -182,14 +177,15 @@ export function createGroundScene(
   }
   pebbles.receiveShadow = true
   scene.add(pebbles)
-  if (!alpine) duneGrass(scene, height, random)
+  if (!alpine) duneGrass(scene, height, random, compact)
   const rotors: THREE.Group[] = []
   const indicators: THREE.MeshBasicMaterial[] = []
   if (alpine) {
     scene.background = new THREE.Color('#9abed7')
     scene.fog = new THREE.Fog('#b5d0de', 24, 140)
     sun.position.set(30, 22, -18)
-    const ridge = new THREE.PlaneGeometry(220, 220, 128, 128)
+    const detailGrid = compact ? 72 : 128
+    const ridge = new THREE.PlaneGeometry(220, 220, detailGrid, detailGrid)
     ridge.rotateX(-Math.PI / 2)
     const coords = ridge.getAttribute('position')
     const tint = []
@@ -213,7 +209,7 @@ export function createGroundScene(
     scene.add(
       new THREE.Mesh(ridge, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true })),
     )
-    pineForest(scene, height, random)
+    pineForest(scene, height, random, compact)
     for (const station of stations) {
       const mast = new THREE.Group()
       mast.position.set(station.x / 1000, 0, station.z / 1000)
@@ -261,23 +257,35 @@ export function createGroundScene(
 
   const avatar = makeWalker(scene, '#d5cbbb', frameMetal, height),
     others = new Map<string, Walker>()
-  const view = bindCamera(target, renderer, camera)
+  const view = bindCamera(target, renderer, camera, compact)
   target.appendChild(renderer.domElement)
+  let previousView: string | undefined
   let frame = 0,
     lastTime = performance.now(),
     lastDraw = -Infinity
   const animate = (now: number) => {
     // A hidden tab still receives protocol replies and holds no animation lock.
-    if (document.hidden || now - lastDraw < (reducedMotion.matches ? 100 : 32)) {
+    if (document.hidden || now - lastDraw < (reducedMotion.matches ? 100 : compact ? 66 : 32)) {
       frame = window.requestAnimationFrame(animate)
       return
     }
     lastDraw = now
     const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000))
     lastTime = now
-    const { state, joined, nearby: players } = snapshot()
+    const projection = snapshot()
+    const { state, joined, nearby: players } = projection
     const reduced = reducedMotion.matches
-    if (!reduced) advanceLight(dt)
+    if (reduced) {
+      const current = stillView(projection, view.revision())
+      if (current === previousView) {
+        frame = window.requestAnimationFrame(animate)
+        return
+      }
+      previousView = current
+    } else {
+      previousView = undefined
+      advanceLight(dt)
+    }
     avatar.root.visible = joined
     avatar.update(state.position, dt, reduced)
     const present = new Set(players.map((player) => player.id))

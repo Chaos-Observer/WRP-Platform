@@ -32,9 +32,10 @@ function tuft(random: () => number) {
   return geo
 }
 
-export function duneGrass(scene: THREE.Scene, height: Sampler, random: () => number) {
+export function duneGrass(scene: THREE.Scene, height: Sampler, random: () => number, compact: boolean) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
-  const plants = new THREE.InstancedMesh(tuft(random), material, 1520)
+  const clumps = compact ? 5 : 16
+  const plants = new THREE.InstancedMesh(tuft(random), material, 95 * clumps)
   const dummy = new THREE.Object3D()
   let index = 0
   for (let patch = 0; patch < 95; patch++) {
@@ -43,7 +44,7 @@ export function duneGrass(scene: THREE.Scene, height: Sampler, random: () => num
     const x = Math.cos(angle) * radius
     const z = Math.sin(angle) * radius
     const shade = new THREE.Color(patch % 3 === 0 ? '#ceb379' : '#adbc97')
-    for (let clump = 0; clump < 16; clump++) {
+    for (let clump = 0; clump < clumps; clump++) {
       const u = x + (random() - 0.5) * 1.95
       const v = z + (random() - 0.5) * 1.22
       dummy.position.set(u, height(u, v) - 0.025, v)
@@ -58,11 +59,11 @@ export function duneGrass(scene: THREE.Scene, height: Sampler, random: () => num
   scene.add(plants)
 }
 
-function snowyFir() {
+function snowyFir(compact: boolean) {
   // Dark branch undersides and irregular snow cover in a single vertex-colored mesh.
   const geometry = new THREE.BufferGeometry()
   const positions: number[] = [], colors: number[] = [], indices: number[] = []
-  const slices = 17
+  const slices = compact ? 8 : 17
   for (let layer = 0; layer < 7; layer++) {
     const radius = 1.06 - layer * 0.135
     const y = 0.4 + layer * 0.59
@@ -91,9 +92,9 @@ function snowyFir() {
   return geometry
 }
 
-export function pineForest(scene: THREE.Scene, height: Sampler, random: () => number) {
-  const tree = new THREE.InstancedMesh(snowyFir(),
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), 153)
+export function pineForest(scene: THREE.Scene, height: Sampler, random: () => number, compact: boolean) {
+  const tree = new THREE.InstancedMesh(snowyFir(compact),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), compact ? 80 : 153)
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.092, 0.16, 1.46, 6), mat('#594940'), tree.count)
   const pose = new THREE.Object3D()
   for (let i = 0; i < tree.count; i++) {

@@ -44,7 +44,7 @@ try {
   const errors = []
   const tabs = []
   for (const [name, width] of [['探索者一', 1366], ['探索者二', 390]]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } })
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' })
     tabs.push(page)
     page.on('pageerror', error => errors.push(error.name))
     page.on('request', request => {

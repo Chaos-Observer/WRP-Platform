@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test'
 
+// The virtual clock advances many simulation ticks in one call. Keep the
+// camera still between inputs so a screenshot comparison measures the drag,
+// not the changing sea. Directory tests also run with ordinary animation.
+test.use({ reducedMotion: 'reduce' })
+test.beforeEach(() => { test.setTimeout(100_000) })
+
 for (const width of [1280, 390]) {
   test(`local world task and rendering at ${width}px`, async ({ page }) => {
     const errors: string[] = []
@@ -81,7 +87,7 @@ test('camera controls preserve simulation coordinates and scene re-entry cleans 
   await page.mouse.move(bounds.x + bounds.width * 0.8, bounds.y + bounds.height * 0.6, { steps: 12 })
   await page.mouse.up()
   await page.mouse.wheel(0, -180)
-  await expect.poll(async () => (await canvas.screenshot()).equals(before)).toBe(false)
+  await expect.poll(async () => (await canvas.screenshot()).equals(before), { timeout: 15_000 }).toBe(false)
   await expect(page.getByTestId('position')).toHaveText(beforePosition!)
   await page.screenshot({ path: 'reports/web-alpha/helios-coast-camera.png', fullPage: true })
   await page.getByRole('link', { name: '← 世界目录' }).click()

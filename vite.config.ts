@@ -22,7 +22,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    maxWorkers: 2,
+    // Concurrent Windows file readers can race while loading jsdom dependencies.
+    maxWorkers: process.platform === 'win32' ? 1 : 2,
     setupFiles: './src/test-setup.ts',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
