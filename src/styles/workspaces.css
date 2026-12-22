@@ -1,0 +1,49 @@
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 22px;
+  margin: 24px 0;
+}
+.social-workspace .scope-card { min-width: 0; }
+.social-workspace label {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  font-size: 13px;
+  color: var(--muted,#8996ab);
+}
+.social-workspace input:not([type=checkbox]) {
+  width: 100%;
+  min-width: 0;
+  background: #0d1422;
+  border: 1px solid #303b50;
+  border-radius: 9px;
+  color: #e9efff;
+  padding: 12px;
+  font: inherit;
+}
+.social-workspace button { cursor: pointer; }
+.social-workspace button:disabled { opacity: .45; cursor: wait; }
+.social-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.social-actions button,.social-workspace .scope-card>button,.social-pending button {
+  border: 1px solid #354760;
+  border-radius: 8px;
+  background: #19263a;
+  color: #d9e6ff;
+  padding: 9px 12px;
+}
+.social-pending button { margin: 4px 8px 4px 0; }
+.social-workspace .social-checkbox { display: flex; align-items: center; }
+.social-session code { overflow-wrap: anywhere; font-size: 12px; }
+.social-session { margin-top: 24px; }
+.social-connect { display: block; }
+.social-mailbox li { padding: 10px 0; border-top: 1px solid #29384d; overflow-wrap: anywhere; }
+.social-status { padding: 16px 0; color: #8fdcb5; }
+.social-workspace .scope-card p { line-height: 1.8; font-size: 13px; color: #a6b6ca; }
+.social-workspace code { overflow-wrap: anywhere; word-break: break-word; }
+.social-workspace h2 { font-size: 21px; margin: 12px 0; }
+@media (max-width:800px) {
+  .social-grid { grid-template-columns: 1fr; }
+  .social-workspace .scope-card { padding: 20px; }
+  .social-actions button { flex: 1 1 120px; }
+}

@@ -1,0 +1,49 @@
+.preview-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b4a1ff;
+}
+/* Readable controls and a keyboard/touch exploration layout. */
+:root { --muted: #a1adc5; }
+.network-chip { font-size: 12px; }
+.network-chip span { font-size: 10px; }
+.network-chip i.preview-dot { background: #a69abf; box-shadow: none; }
+.nav-item { font-size: 14px; height: 46px; }
+.topbar { font-size: 12px; }
+.connect-button,.account-button strong { font-size: 12px; }
+.account-button small,.sidebar-bottom>p { font-size: 11px; }
+.icon-button { display: inline-grid; place-items: center; }
+.hero-copy>p,.page-intro p { font-size: 14px; }
+.hero-foot { font-size: 11px; }
+.section-heading p,.world-info p,.bottom-promo p { font-size: 12px; }
+.world-info h3 { font-size: 15px; }
+.world-meta,.world-tag,.directory-note,.footer,.notice-panel p { font-size: 11px; }
+.primary-button,.quiet-button,.filter-pill,.text-link { font-size: 12px; }
+.eyebrow { font-size: 11px; }
+.hero-copy { padding-left: 30px; padding-right: 20px; }
+.hero { min-height: 450px; }
+.workspace-main>p,.scope-item,.scope-warning,.connect-help,.endpoint-foot { font-size: 12px; }
+.connect-card>label,.endpoint-row input { font-size: 14px; }
+.play-stage:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible {
+  outline: 2px solid #cbb9ff;
+  outline-offset: 3px;
+}
+.hero-foot .online-dot { background: #a69abf; box-shadow: none; }
+@media (max-width:1100px) {
+  .hero-copy { width: 66%; }
+}
+@media (max-width:700px) {
+  .hero { min-height: 570px; }
+  .hero-copy { width: 100%; padding: 24px 20px; }
+  .hero-foot { font-size: 10px; flex-wrap: wrap; gap: 9px; }
+  .hero-copy>p { font-size: 13px; }
+  .mobile-nav { font-size: 13px; flex-wrap: wrap; }
+  .bottom-promo h2 { font-size: 17px; }
+  .footer { font-size: 10px; }
+  .bottom-promo>div:nth-child(2) { flex: 1 1 70%; }
+  .section-heading { flex-wrap: wrap; }
+  .hero { display: flex; flex-direction: column; }
+  .hero-scene { position: relative; inset: auto; min-height: 235px; flex: 1; }
+}

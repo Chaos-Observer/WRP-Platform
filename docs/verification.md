@@ -1,5 +1,21 @@
 # 双项目联合验证
 
+## TypeScript 门户与 Rust 客户端
+
+将两仓库并列放置为 `WRP` 和 `WRP-Platform`。使用 Node.js 24、pnpm 11、Chrome、Python 及核心仓库约定的 Rust 工具链。在核心仓库执行 `cargo build --workspace --bins`，然后在门户仓库依次执行下面的命令。若自定义构建目录，请把 `WRP_NODE_BIN_DIR` 指向包含原生程序的目录。
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm test
+pnpm build
+pnpm test:browser
+pnpm test:browser:production
+```
+
+浏览器用例从相邻核心仓库读取测试向量并调用生成临时配置的 Python 工具。开发模式占用回环端口 4180。生产预览使用 4181 并检查 HTTP 安全响应头。两套测试依次执行，避免覆盖截图。它们证明本机浏览器和多个原生进程之间的行为。跨物理机、跨运营商和公开发布需另外验收。
+
+## 历史 Python 与浏览器实验
+
 从 WRP-Platform 根目录运行。相邻 WRP 目录提供核心代码、历史实验工件和 Three.js。验证器不使用远程账号，不启动定时任务，不更改现有演示数据。每次生成新的 reports/UTC时间 目录，包含输入摘要、各组日志、浏览器截图和 report.json。测试服务使用独立临时存档。
 
 本轮环境为 Windows、Python 3.14.7、Node 24.24.0、Chrome、Playwright 1.62.1、cryptography 50.0.2、cbor2 6.3.0。QUIC 测试另需 aioquic 1.9.3。请让 Python 能导入这些库，Node 能解析 playwright。Paramiko 仅供另行运行的三机验证。版本列出用于复现，尚未建立跨平台发布依赖锁。

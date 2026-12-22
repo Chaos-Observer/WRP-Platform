@@ -1,3 +1,4 @@
+import '../styles/workspaces.css'
 import { useState } from 'react'
 import { AssetClient, type AssetAction, type AssetBalance } from '../protocol/assets'
 const hex = (value: number[]) => value.map(n => n.toString(16).padStart(2,'0')).join('')

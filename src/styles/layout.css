@@ -1,0 +1,57 @@
+@media (max-width:1050px) {
+  .sidebar { width: 205px; }
+  .main-area { margin-left: 205px; }
+  .hero-copy { width: 64%; padding-left: 28px; }
+  .hero-scene { left: 48%; }
+  .hero-planet { width: 175px; height: 175px; }
+}
+@media (max-width:700px) {
+  .sidebar { display: none; }
+  .main-area { margin-left: 0; }
+  .topbar { height: 55px; padding: 0 18px; }
+  .content-wrap { padding: 0 17px; }
+  .mobile-nav {
+    display: flex;
+    gap: 12px;
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--line);
+    font-size: 10px;
+  }
+  .mobile-nav button { border: 0; background: transparent; color: #c5bddf; padding: 3px; }
+  .mobile-nav a { padding: 3px; color: #a5aec0; }
+  .hero { margin: 14px 0 32px; }
+  .hero-copy { width: 100%; padding: 24px 20px; }
+  .hero h1 { font-size: 32px; margin-top: 18px; }
+  .hero-copy>p { max-width: 330px; }
+  .hero-scene { opacity: .84; }
+  .hero-planet { width: 125px; height: 125px; left: 53%; top: 54%; }
+  .ring-a { width: 240px; height: 75px; }
+  .ring-b { width: 290px; height: 92px; }
+  .label-top { top: 16px; right: 15px; }
+  .label-bottom { bottom: 13px; right: 13px; }
+  .scene-coordinate { display: none; }
+  .hero-foot { font-size: 7px; gap: 12px; margin-top: 21px; }
+  .section-heading { align-items: flex-start; gap: 8px; }
+  .section-heading h2 { font-size: 16px; }
+  .section-heading p { max-width: 250px; line-height: 1.7; }
+  .text-link { white-space: nowrap; font-size: 8px; }
+  .bottom-promo { padding: 14px; gap: 10px; flex-wrap: wrap; }
+  .promo-symbol { font-size: 23px; }
+  .bottom-promo h2 { font-size: 12px; }
+  .bottom-promo p { font-size: 8px; line-height: 1.6; }
+  .bottom-promo .primary-button { margin-left: 32px; }
+  .footer { gap: 12px; line-height: 1.6; }
+  .footer span:last-child { text-align: right; }
+  .page-intro { padding: 30px 0 16px; }
+  .page-intro h1 { font-size: 28px; }
+  .directory-note { width: 100%; margin: 5px 0 0; }
+  .workspace-layout { grid-template-columns: 1fr; }
+  .workspace-main { min-height: 250px; }
+  .endpoint-row { flex-direction: column; }
+  .endpoint-row .primary-button { align-self: flex-start; }
+  .endpoint-foot { gap: 10px; line-height: 1.6; }
+  .top-actions { gap: 5px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; transition: none !important; }
+}

@@ -1,0 +1,103 @@
+import { useState, type ReactNode } from 'react'
+import { NavLink, useNavigate } from 'react-router-dom'
+
+const nav = [
+  { to: '/', icon: '◈', label: '发现' },
+  { to: '/worlds', icon: '◎', label: '世界' },
+  { to: '/community', icon: '◉', label: '社区' },
+  { to: '/inbox', icon: '▤', label: '消息' },
+  { to: '/assets', icon: '◇', label: '资产' },
+  { to: '/studio', icon: '✳', label: '创作' },
+]
+
+function Sidebar() {
+  const navigate = useNavigate()
+  return (
+    <aside className="sidebar">
+      <NavLink className="brand" to="/" aria-label="WRP 首页">
+        <span className="brand-mark">W</span>
+        <span>
+          WRP<span className="brand-dot">.</span>
+        </span>
+      </NavLink>
+      <div className="network-chip">
+        <i className="preview-dot" /> 门户目录 <span>静态预览</span>
+      </div>
+      <nav aria-label="主导航">
+        {nav.map((item) => (
+          <NavLink
+            key={item.to}
+            end={item.to === '/'}
+            to={item.to}
+            className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}
+          >
+            <span className="nav-icon">{item.icon}</span>
+            {item.label}
+          </NavLink>
+        ))}
+      </nav>
+      <div className="sidebar-bottom">
+        <button className="account-button" type="button" onClick={() => navigate('/account')}>
+          <span className="avatar avatar-self">你</span>
+          <span>
+            <strong>个人空间</strong>
+            <small>连接自己的节点</small>
+          </span>
+          <span className="chevron">↗</span>
+        </button>
+        <p>门户可替换 · 节点由你选择</p>
+      </div>
+    </aside>
+  )
+}
+
+function Header({ title }: { title: string }) {
+  return (
+    <header className="topbar">
+      <div className="breadcrumb">
+        WRP <span>/</span> {title}
+      </div>
+      <div className="top-actions">
+        <NavLink className="icon-button" aria-label="浏览世界目录" to="/worlds">
+          ⌕
+        </NavLink>
+        <NavLink className="icon-button" aria-label="打开消息中心" to="/inbox">
+          ✉
+        </NavLink>
+        <NavLink className="connect-button" to="/account">
+          连接节点 <span>↗</span>
+        </NavLink>
+      </div>
+    </header>
+  )
+}
+
+export function Navigation({ children }: { children: ReactNode }) {
+  const [mobileOpen, setMobileOpen] = useState(false)
+  return (
+    <div className="app-shell">
+      <Sidebar />
+      <main className="main-area">
+        <Header title="开放世界网络" />
+        <nav className="mobile-nav" aria-label="移动导航">
+          <button type="button" onClick={() => setMobileOpen((open) => !open)} aria-expanded={mobileOpen}>
+            ☰ 菜单
+          </button>
+          {mobileOpen &&
+            nav.map((item) => (
+              <NavLink key={item.to} to={item.to} onClick={() => setMobileOpen(false)}>
+                {item.label}
+              </NavLink>
+            ))}
+        </nav>
+        <div className="content-wrap">{children}</div>
+        <footer className="footer">
+          <span>WRP · 开放、互通、由你选择运行者</span>
+          <span>
+            Apache-2.0 · <a href="https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alpha">核心协议仓库 ↗</a>
+          </span>
+        </footer>
+      </main>
+    </div>
+  )
+}

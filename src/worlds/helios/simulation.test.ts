@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import vectors from '../../../WRP/specs/examples/helios-movement-1.json'
-import { initialSimulation, moved, RESOURCES, terrainHeight, transition, type Point } from './simulation'
+import vectors from '../../../../WRP/specs/examples/helios-movement-1.json'
+import { initialSimulation, moved, terrainHeight, type Point } from '../shared/movement'
+import { RESOURCES, transition } from './simulation'
 
 describe('Helios local reference profile', () => {
   it('consumes the exact movement vectors used by Rust', () => {

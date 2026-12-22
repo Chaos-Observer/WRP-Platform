@@ -1,0 +1,76 @@
+.world-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.world-card {
+  border: 1px solid var(--line);
+  background: #10172a;
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform .2s,border-color .2s;
+}
+.world-card.available:hover { transform: translateY(-3px); border-color: #aa9aff52; }
+.world-art {
+  aspect-ratio: 360 / 176;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.card-aurora .world-art {
+  background: radial-gradient(ellipse at 60% 120%,#cbadff6b,transparent 57%),linear-gradient(150deg,#203457,#241e46);
+}
+.card-library .world-art {
+  background: radial-gradient(ellipse at 50% 100%,#d391ff5e,transparent 54%),linear-gradient(140deg,#1d284e,#2b2141);
+}
+.card-garden .world-art {
+  background: radial-gradient(ellipse at 50% 100%,#87edbf58,transparent 59%),linear-gradient(140deg,#12343d,#1d3344);
+}
+.planet {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  font-size: 37px;
+  color: #eee7ff;
+  background: radial-gradient(circle at 30% 25%,#e8c6ff,#8475ba 36%,#3a416d 72%,#151b37);
+  box-shadow: inset -13px -10px 22px #10142d,0 0 38px #c7b3ff48;
+}
+.card-library .planet {
+  background: radial-gradient(circle at 35% 28%,#eed2ff,#a87ad3 40%,#4f3c7b 73%,#22203e);
+}
+.card-garden .planet {
+  background: radial-gradient(circle at 35% 28%,#d7f6ce,#80b79a 40%,#315568 73%,#152a3a);
+}
+.world-tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 5px 7px;
+  border: 1px solid #ffffff24;
+  border-radius: 4px;
+  background: #080e22b8;
+  color: #fff;
+}
+.save-button {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  border: 0;
+  background: #080e22b8;
+  border-radius: 50%;
+  height: 24px;
+  width: 24px;
+  font-size: 15px;
+  color: #fff;
+  cursor: pointer;
+}
+.world-info h3 { margin: 0; font-weight: 600; }
+.world-meta {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+.world-meta span:first-child { display: flex; align-items: center; gap: 5px; }
+
+.world-card>a { display: block; height: 100%; }
+.world-card .save-button { display: grid; place-items: center; }

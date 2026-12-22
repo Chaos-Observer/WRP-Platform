@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { pelagosPackage } from '../worlds/pelagos'
+import { pelagosPackage } from '../worlds/pelagos/pelagos'
 import { verifyLocalContentPackage } from './manifest'
 import type { LocalContentFile, VerifiedLocalContent } from './manifest'
 

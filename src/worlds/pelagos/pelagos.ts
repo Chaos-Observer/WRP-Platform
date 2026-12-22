@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { canonicalContentManifest, contentDigest, decodeContentManifest, rejectDuplicateKeys } from '../content/manifest'
-import type { ContentManifest } from '../content/manifest'
+import { canonicalContentManifest, contentDigest, decodeContentManifest, rejectDuplicateKeys } from '../../content/manifest'
+import type { ContentManifest } from '../../content/manifest'
 
 export const PELAGOS_PROFILE = 'pelagos-atoll/1'
 export const PELAGOS_SIDE = 33

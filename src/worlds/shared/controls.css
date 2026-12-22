@@ -1,0 +1,68 @@
+.play-layout { grid-template-columns: minmax(0,1fr) 300px; }
+.play-stage { min-height: 480px; outline-offset: 4px; touch-action: pan-y; }
+.play-stage canvas { cursor: default; }
+.stage-location { background: #0b142bbf; padding: 10px; border-radius: 8px; }
+.stage-location span,.stage-location output { font-size: 11px; color: #d9e2f4; }
+.stage-location strong { font-size: 17px; }
+.stage-presence,.stage-prompt { font-size: 11px; }
+.stage-presence { background: #0b142bbf; padding: 7px; border-radius: 6px; }
+.quest-description,.quest-goal strong,.quest-status,.quest-notice,.collect-button {
+  font-size: 12px;
+}
+.quest-goal small,.goal-count { font-size: 11px; }
+.resource-list {
+  padding: 0;
+  margin: 14px 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 2;
+  color: #bec9dc;
+}
+.resource-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.resource-list li + li { margin-top: 5px; }
+.resource-list small { display: block; color: #9eacc2; font-size: 11px; line-height: 1.4; }
+.resource-list li span:last-child { white-space: nowrap; }
+.resource-list li span:last-child { font-family: monospace; color: #9fb9ba; }
+.movement-pad { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+.movement-pad button {
+  border: 1px solid #8495ba66;
+  border-radius: 6px;
+  background: #1b2940;
+  padding: 11px 8px;
+  touch-action: none;
+  user-select: none;
+  font-size: 12px;
+  cursor: pointer;
+}
+.movement-pad button:first-child { grid-column: 2; }
+.movement-pad button:nth-child(2) { grid-column: 1; }
+.movement-pad button:active { background: #605883; }
+.reset-world {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px;
+  margin-top: 12px;
+  cursor: pointer;
+  color: #c6c0df;
+}
+.world-proof { font-size: 11px; }
+.world-toolbar { font-size: 12px; }
+.preview-chip { font-size: 10px; }
+.quest-panel { padding: 17px; }
+.quest-notice { min-height: 66px; }
+.stage-prompt { width: max-content; max-width: 95%; white-space: normal; text-align: center; }
+@media (max-width:1100px) {
+  .play-layout { grid-template-columns: 1fr; }
+  .play-stage { height: 480px; }
+  .quest-panel { max-width: none; }
+  .movement-pad { max-width: 300px; }
+}
+@media (max-width:700px) {
+  .play-stage { height: 430px; min-height: 430px; }
+  .stage-location { left: 10px; top: 10px; }
+  .stage-presence { right: 8px; top: auto; bottom: 62px; }
+  .quest-panel h1 { font-size: 24px; }
+  .world-toolbar { font-size: 11px; }
+  .preview-chip { font-size: 8px; }
+}

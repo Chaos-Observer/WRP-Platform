@@ -1,3 +1,4 @@
+import '../styles/workspaces.css'
 import { useState } from 'react'
 import { SocialCompanionClient, SocialRejectedError, SYNTHETIC_ENVELOPE, type SocialCommand, type SocialDescription, type SocialPage, type SocialReply, type SocialScope } from '../protocol/social'
 

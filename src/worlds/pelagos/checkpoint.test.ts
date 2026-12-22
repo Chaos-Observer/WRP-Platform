@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { webcrypto } from 'node:crypto'
-import { contentDigest } from '../content/manifest'
+import { contentDigest } from '../../content/manifest'
 import { CHECKPOINT_LIMIT, verifyCheckpoint } from './pelagos'
 
 vi.stubGlobal('crypto', webcrypto)

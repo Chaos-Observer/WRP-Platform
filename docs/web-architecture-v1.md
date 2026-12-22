@@ -13,14 +13,14 @@ Dependencies are pinned by `pnpm-lock.yaml`. The esbuild package is the only cur
 1. The shell owns navigation, account-independent public routes, error boundaries and accessible global controls.
 2. Product modules own discovery, account, community, messaging, creator and world interactions.
 3. Typed clients own transport, version negotiation, request identifiers, authentication renewal and response validation.
-4. Renderer adapters receive validated, scoped projections and submit operation intents through node clients.
+4. Renderer adapters receive scoped projections. Only explicit action handlers may submit operations through node clients.
 5. Independent WRP nodes own identity, community, message relay, asset and world state according to each selected runtime profile.
 
-The portal does not hold the authoritative database. A user enters a node endpoint they trust. A node endpoint describes its supported protocol versions, identity, capabilities, limits, content policy and transport. The client pins the observed operator identity after user review. It cannot silently choose a replacement endpoint or treat a failed call as permission to retry a state-changing request under a new identity.
+The alpha portal accepts an explicitly selected loopback companion and keeps its short-lived capability in memory. Rust authenticates the configured host or registered replicas over QUIC. The following direct endpoint workflow is a future profile. A node endpoint describes its supported protocol versions, identity, capabilities, limits, content policy and transport. The client pins the observed operator identity after user review. It cannot silently choose a replacement endpoint or treat a failed call as permission to retry a state-changing request under a new identity.
 
 ## API client contract
 
-Before implementing live modules, define a versioned HTTPS API with a discovery document and OpenAPI contract. Validate all request and response payloads at runtime with generated Zod schemas or equivalent generated validators. Reserve WebTransport and HTTP/3 for negotiated node profiles. Use authenticated WebSocket over TLS as a browser fallback where needed. Both transports carry the same signed operation envelope, stable operation identifier and authority-scope revision.
+For future direct web access, define a versioned HTTPS API with a discovery document and OpenAPI contract. Validate all request and response payloads at runtime with generated Zod schemas or equivalent generated validators. Reserve WebTransport and HTTP/3 for negotiated node profiles. Use authenticated WebSocket over TLS as a browser fallback where needed. Both transports carry the same signed operation envelope, stable operation identifier and authority-scope revision.
 
 Every state-changing response has one of four outcomes: committed with a verifiable decision, rejected with a typed reason, pending at the named authority, or unknown because the client cannot prove either completion or rejection. Retry uses the identical operation key and payload. A stale revision requires refresh and a user-visible new intent. Authentication, authorization, operation commitment and response transport status remain separate facts.
 
@@ -30,7 +30,7 @@ Route modules may read public immutable records without login. User data is requ
 
 Creator content is data. The platform origin never executes creator JavaScript or shaders. Content references include immutable digests, declared media types, byte limits, compatibility profiles and origin policy. Geometry and images use typed parsers and bounded decompression. If a future runtime supports behavior scripts, they execute in a separate origin or sandbox with a capability manifest and CPU, memory, network and time limits.
 
-Three.js rendering is not authority. Rendered locations can be cosmetic predictions. Interactions that affect inventory, mission completion, access or world economy require an authenticated intent and an observable runtime decision. The current Helios page intentionally uses local state only and explains that limitation.
+Three.js rendering is not authority. Rendered locations can be cosmetic predictions. Interactions that affect inventory, mission completion, access or world economy require an authenticated intent and an observable runtime decision. Helios and Alpine start locally. The user may start a separate connected session. Local results never become shared assets by switching modes.
 
 ## Accessibility, performance and resilience
 
@@ -43,7 +43,10 @@ Three.js rendering is not authority. Rendered locations can be cosmetic predicti
 
 ## First-release implementation status
 
-The repository has a TypeScript application shell with discovery, directory preview, community, inbox, creator, account connection and Helios playable prototype routes. Three UI contract tests verify honest preview and capability messaging. A production build succeeds and lazily splits the Three.js world route. No authenticated node contract currently powers these screens. Directory entries are illustrative, connection checks are not implemented, and community, messaging and creator routes are design shells. The Helios scene has a procedural-looking Three.js planet and a local sample-gathering interaction, with no network players, persistence, multiplayer authority, real planet generator, assets, AI agent, or shared inventory. These screens are useful product work and test surfaces. They do not make a deployable distributed service.
+[World clients](../src/worlds/README.md) separate live state from browser-only tasks. The searchable static directory does not query peers. Concept entries have no launch target. Helios and Alpine share a lazily loaded 3D view and a playable map. Pelagos imports bounded Link checkpoints and exports an independent replay. Community, inbox and assets use separate local companions. The browser has no portable account vault, live federation or production messaging encryption.
+
+Helios uses one foreground request at a time. An idle tab reads after 500 ms, active movement after 150 ms, and an unresolved write after 1 s. Consecutive projection failures back off from 500 ms to 16 s. Hiding the page clears movement and suspends new polling. Returning schedules a fresh read. An explicit original-key recovery can interrupt the wait without racing an in-flight read. A confirmed decision survives a failed follow-up snapshot.
+
 
 ## 社交副本接入方案
 

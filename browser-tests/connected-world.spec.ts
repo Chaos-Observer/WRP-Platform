@@ -97,13 +97,21 @@ test(`two actual browser clients complete gather-return-build in Rust QUIC ${run
     }
     await connectPage(page, companions[0].address, companions[0].capability!)
     await expect(page.locator('.world-proof')).toContainText(runtime === 'replicated' ? '可信副本组与多数派确认' : '单宿主权威')
+    await page.getByRole('button', { name: '切换到地图' }).click()
+    await expect(page.getByTestId('ground-map')).toBeVisible()
+    await expect(page.getByTestId('map-self')).toHaveCount(0)
     await page.getByRole('button', { name: '加入此共同世界' }).click()
+    await expect(page.getByTestId('map-self')).toBeVisible()
     await expect(page.getByTestId('node-revision')).toHaveText('1')
     await connectPage(other, companions[1].address, companions[1].capability!)
     await other.getByRole('button', { name: '加入此共同世界' }).click()
     await expect(other.getByTestId('node-revision')).toHaveText('2')
     await expect(page.getByTestId('node-revision')).toHaveText('2')
     await expect(page.getByText('2 名已加入个体', { exact: true })).toBeVisible()
+    await expect(page.locator('.map-peer')).toHaveCount(1)
+    await page.getByRole('button', { name: '返回三维视图' }).click()
+    await expect(page.locator('.play-stage canvas')).toHaveCount(1)
+    await expect(page.getByTestId('node-revision')).toHaveText('2')
     let acknowledgementLost = false
     await page.route('http://' + companions[0].address + '/request', async route => {
       const request = route.request().postDataJSON()?.request

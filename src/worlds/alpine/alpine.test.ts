@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { calibrate, stations, walk } from './alpine'
-import { initialSimulation } from './simulation'
+import { initialSimulation } from '../shared/movement'
 
 it('holds the survey boundary and keeps the station building out of the route', () => {
   const state = initialSimulation()

@@ -54,6 +54,8 @@ test('world task remains usable when WebGL initialization fails', async ({ page 
   })
   await page.goto('/world/helios')
   await expect(page.getByText(/WebGL 无法启动/)).toBeVisible()
+  await expect(page.getByRole('img', { name: '海岸采集地图' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '重试三维视图' })).toBeEnabled()
   await page.getByRole('group', { name: /海岸探索/ }).focus()
   await page.keyboard.down('d')
   await page.clock.runFor(1200)

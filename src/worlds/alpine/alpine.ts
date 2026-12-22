@@ -1,4 +1,4 @@
-import { initialSimulation, transition, within, type Simulation } from './simulation'
+import { advance, initialSimulation, within, type Simulation } from '../shared/movement'
 
 export const stations = [
   { x: -4000, z: 0, label: '风速', reading: '6.4 m/s' },
@@ -14,7 +14,7 @@ export function calibrate(state: Simulation): Simulation {
   return { ...state, harvested: [...state.harvested, index] }
 }
 export function walk(state: Simulation, x: number, z: number) {
-  const next = transition(state, { type: 'tick', x, z })
+  const next = advance(state, x, z)
   // Keep players inside the survey clearing, away from the forest and ridge.
   const { x: east, z: south } = next.position
   const blocked = Math.abs(east) > 8000 || Math.abs(south) > 8000 ||

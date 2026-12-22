@@ -1,0 +1,172 @@
+:root {
+  font-family: Manrope,'Noto Sans SC',sans-serif;
+  color: #e6eaf5;
+  background: #0b1020;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-size: 14px;
+  font-weight: 400;
+  --muted: #7b849c;
+  --line: rgba(168,182,218,.13);
+  --accent: #b4a1ff;
+  --panel: #10172a;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button,input { font: inherit; }
+button,a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; }
+.app-shell { min-height: 100vh; }
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 232px;
+  background: #0d1324;
+  border-right: 1px solid var(--line);
+  padding: 27px 17px 18px;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 1px 8px;
+  font-size: 18px;
+  letter-spacing: .18em;
+  font-weight: 800;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(145deg,#c8b5ff,#7b8fff);
+  color: #11152b;
+  font-size: 15px;
+  letter-spacing: 0;
+  box-shadow: 0 4px 20px #9a8aff4a;
+}
+.brand-dot { color: #ab99ff; }
+.network-chip {
+  margin: 33px 6px 20px;
+  padding: 10px 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: #c8d0e2;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.network-chip i,.online-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #72e7b4;
+  box-shadow: 0 0 10px #72e7b477;
+}
+.network-chip span {
+  margin-left: auto;
+  color: #717b92;
+  font-family: 'DM Mono',monospace;
+  font-size: 8px;
+}
+.sidebar nav { display: flex; flex-direction: column; gap: 5px; }
+.nav-item {
+  height: 41px;
+  border-radius: 8px;
+  padding: 0 11px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #98a1b7;
+  font-size: 12px;
+  transition: .18s;
+}
+.nav-item:hover { background: #ffffff09; color: #e9ecf7; }
+.nav-item.active { background: linear-gradient(90deg,#a897ff20,#a897ff0b); color: #d4caff; }
+.nav-icon { width: 17px; text-align: center; font-size: 15px; color: #a6afd0; }
+.nav-count {
+  margin-left: auto;
+  border-radius: 10px;
+  background: #ab9aff;
+  color: #151727;
+  padding: 2px 6px;
+  font-size: 9px;
+}
+.sidebar-bottom { margin-top: auto; }
+.account-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  padding: 10px 7px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #413c65;
+  color: #ded5ff;
+}
+.account-button strong,.account-button small { display: block; }
+.account-button strong { font-size: 10px; font-weight: 600; }
+.account-button small { font-size: 9px; color: var(--muted); margin-top: 3px; }
+.chevron { margin-left: auto; color: #8790a7; }
+.sidebar-bottom>p { font-size: 8px; color: #69738a; text-align: center; margin: 11px 0 0; }
+.main-area { margin-left: 232px; min-height: 100vh; display: flex; flex-direction: column; }
+.topbar {
+  height: 63px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4.4%;
+  color: #7f89a2;
+  font-size: 10px;
+}
+.breadcrumb span { padding: 0 9px; color: #4c5570; }
+.top-actions { display: flex; align-items: center; gap: 13px; }
+.icon-button {
+  position: relative;
+  background: transparent;
+  border: 0;
+  color: #a5aec4;
+  font-size: 17px;
+  width: 26px;
+  height: 28px;
+  cursor: pointer;
+}
+.notification-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ad9bff;
+}
+.connect-button {
+  border: 1px solid #a99af847;
+  background: #a897ff12;
+  color: #d5caff;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 10px;
+  cursor: pointer;
+}
+.connect-button span { padding-left: 7px; }
+.content-wrap { max-width: 1280px; width: 100%; margin: 0 auto; padding: 0 4.4%; flex: 1; }

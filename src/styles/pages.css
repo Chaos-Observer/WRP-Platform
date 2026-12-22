@@ -1,0 +1,154 @@
+.bottom-promo {
+  margin: 42px 0 28px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  background: linear-gradient(110deg,#191b35,#171a30 65%,#20203d);
+  border: 1px solid #b5a4ff1b;
+  border-radius: 10px;
+}
+.promo-symbol { font-size: 30px; color: #baabff; }
+.bottom-promo>div:nth-child(2) { flex: 1; }
+.bottom-promo h2 { font-size: 14px; font-weight: 600; margin: 6px 0; }
+.bottom-promo p { font-size: 9px; color: #8f99af; margin: 0; }
+.footer {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 15px 4.4%;
+  font-size: 8px;
+  color: #707a91;
+}
+.footer a { color: #a798e7; }
+.page-intro { padding: 47px 0 23px; max-width: 660px; }
+.page-intro h1 { font-size: 33px; letter-spacing: -.04em; margin: 12px 0 9px; }
+.page-intro p { font-size: 11px; color: #98a2ba; line-height: 1.9; margin: 0; }
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.filter-pill {
+  border: 1px solid var(--line);
+  background: #11182b;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 9px;
+  color: #98a2ba;
+}
+.filter-pill.selected { background: #a594ff21; border-color: #a594ff4d; color: #d0c5ff; }
+.directory-note { margin-left: auto; color: #737d95; font-size: 8px; }
+.notice-panel {
+  margin: 23px 0;
+  padding: 12px 14px;
+  display: flex;
+  gap: 10px;
+  border: 1px solid #a897ff28;
+  background: #a897ff09;
+  border-radius: 8px;
+  color: #a99bff;
+  font-size: 12px;
+}
+.notice-panel p { margin: 0; color: #9ca5ba; font-size: 9px; line-height: 1.7; }
+.notice-panel strong { color: #d4caff; font-weight: 600; }
+.workspace-layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.5fr) minmax(220px,.7fr);
+  gap: 17px;
+  margin: 22px 0;
+}
+.workspace-main,.scope-card,.connect-card {
+  border: 1px solid var(--line);
+  background: linear-gradient(140deg,#11192b,#101526);
+  border-radius: 11px;
+}
+.workspace-main {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 32px;
+}
+.empty-state-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #b3a2ff19;
+  color: #c0afff;
+  font-size: 23px;
+}
+.workspace-main h2 { font-size: 15px; margin: 16px 0 5px; }
+.workspace-main>p {
+  font-size: 9px;
+  line-height: 1.8;
+  color: #8994aa;
+  max-width: 340px;
+  margin: 0 0 17px;
+}
+.scope-card { padding: 17px; }
+.scope-card h3 { font-size: 12px; margin: 11px 0 17px; }
+.scope-item {
+  border-top: 1px solid var(--line);
+  padding: 11px 0;
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  color: #aab3c7;
+  font-size: 9px;
+}
+.scope-item span { font-family: 'DM Mono',monospace; font-size: 8px; color: #a796ff; }
+.scope-warning {
+  padding: 9px;
+  background: #e4b9760c;
+  border: 1px solid #e4b97625;
+  border-radius: 6px;
+  color: #d3b37f;
+  font-size: 8px;
+  line-height: 1.7;
+  margin-top: 9px;
+}
+.connect-card { padding: 22px; max-width: 700px; margin-top: 14px; }
+.connect-card>label { display: block; font-size: 10px; color: #cbd2e2; margin-bottom: 8px; }
+.endpoint-row { display: flex; gap: 8px; }
+.endpoint-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #a9b0ca28;
+  background: #090f1d;
+  color: #dce1ef;
+  border-radius: 6px;
+  outline: none;
+  font-family: 'DM Mono',monospace;
+  font-size: 10px;
+}
+.endpoint-row input:focus { border-color: #b4a1ff88; }
+.connect-help {
+  font-size: 9px;
+  color: #8792aa;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.7;
+  margin-top: 12px;
+}
+.connect-help span { color: #b8a7ff; }
+.endpoint-foot {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 12px;
+  margin-top: 15px;
+  border-top: 1px solid var(--line);
+  font-family: 'DM Mono',monospace;
+  font-size: 8px;
+  color: #77829a;
+}
+.mobile-nav { display: none; }

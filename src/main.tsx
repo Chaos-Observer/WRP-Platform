@@ -2,8 +2,8 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router-dom'
-import App from './shell/App'
 import './styles.css'
+import App from './shell/App'
 
 const queryClient = new QueryClient({
   defaultOptions: {

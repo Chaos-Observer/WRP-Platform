@@ -1,5 +1,11 @@
 # WRP Platform
 
+WRP 的可替换官方门户。浏览器提供世界目录、操作界面和可视化。用户选择的独立节点负责身份、权限与共享状态。预览目录中的世界数量与分类只描述此版本可访问的页面。
+
+**从这里开始**　[世界与源码导航](src/worlds/README.md) · [开发与验证](docs/verification.md) · [协议与模块](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/architecture/modules.md)
+
+在首页直接进入沧海环礁、北岭气象站或赫利俄斯前哨。也可以打开 `/worlds?kind=play`，按名称、英文 ID 和玩法搜索。搜索词只保留在当前组件中。网络连接需另行选择本机伴随程序，目录没有在线人数数据。
+
 ## 从 WRP Link 进入 3D 环礁
 
 在「连接节点」页下载 [WRP Link alpha.2](https://github.com/Chaos-Observer/WRP/releases/tag/wrp-link-v0.1.0-alpha.2)。未签名预发布仅供合成数据试验。两台设备运行 Worker，第三台运行 Survey。邀请码只在原生客户端中交换。
@@ -10,7 +16,7 @@
 
 ## TypeScript Web application
 
-The first-party application shell lives in [`src/shell/App.tsx`](src/shell/App.tsx). It includes public discovery, a clearly marked world directory preview, identity-node connection UI, community and inbox connections to a user-owned Rust social companion, creator space, and a separate lazily loaded [interactive Helios scene](src/worlds/PlayableWorld.tsx). It is a product foundation and local 3D interaction prototype. It does not yet connect identity or runtime state to a production node.
+The [application shell](src/shell/App.tsx) loads world, social, asset and creator modules on demand. [World clients](src/worlds/README.md) separate local exploration, authenticated node sessions and offline replay. The public directory is a static preview. No production identity service is implied.
 
 Install and verify with Node.js 24 and pnpm 11.
 
@@ -45,9 +51,11 @@ The [local observation lab](docs/observation.md) runs three witness stores and a
 
 ## Current Rust connections
 
+Alpine and asset workspaces use dedicated companions for static, authenticated replica groups. Native clients can read confirmed results after the portal exits. A local scene cannot mint transferable items.
+
 The Helios page connects through `wrp-browser-companion` to an explicit single-host or static trusted-CFT world. Community and inbox pages connect through the separate `wrp-social-companion` to the user's chosen social host. Relationship consent, blocks, room membership, private mailbox pages and original-operation recovery are executable alpha flows. The portal holds no authority database or private identity key.
 
-Social messaging currently supports fixed synthetic test envelopes in this UI. Mature end-to-end encryption, delivery receipts, social replication, federation and production account recovery remain incomplete. The localhost browser connection is separate from the Rust companion's configured IPv6/IPv4 QUIC destination. See the [social operator guide](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/rust-social-service-operator-guide.md) and [browser contract](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/rust-social-browser-design.md).
+Social messaging accepts synthetic test envelopes through a single host or a fixed replica group. Production end-to-end encryption, federation and cross-device account recovery remain incomplete. The localhost browser connection is separate from the Rust companion's configured IPv6/IPv4 QUIC destination. See the [social operator guide](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/operations/rust-social-service-operator-guide.md) and [browser contract](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/runtime/rust-social-browser-design.md).
 
 
 ## License
@@ -64,4 +72,4 @@ Platform-authored code and documentation use Apache License 2.0. Dependencies re
 
 ### Checked replica routing candidate
 
-The Rust world companion can use an operator-configured replica_group with a pinned policy and endpoint list. It checks the enrolled actor before every forwarded action and selects a quorum-readable replica using read-only probes. Writes are sent once, and unknown outcomes retain their original key. The connected-world browser test now stops a replica leader after a lost gather acknowledgement and attempts recovery through the unchanged companion. Final results and scope must be read from the next source-bound evidence report. See [the client contract](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/rust-world-client-routing.md). This does not add social replication, stable accounts, public discovery or WAN acceptance.
+The Rust world companion can use an operator-configured replica_group with a pinned policy and endpoint list. It checks the enrolled actor before every forwarded action and selects a quorum-readable replica using read-only probes. Writes are sent once, and unknown outcomes retain their original key. The connected-world browser test now stops a replica leader after a lost gather acknowledgement and attempts recovery through the unchanged companion. Final results and scope must be read from the next source-bound evidence report. See [the client contract](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/project/runtime/rust-world-client-routing.md). This does not add social replication, stable accounts, public discovery or WAN acceptance.
