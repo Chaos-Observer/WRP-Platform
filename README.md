@@ -16,12 +16,14 @@ cargo +1.89.0 build --workspace --bins --locked
 Set-Location ../WRP-Platform
 pnpm install --frozen-lockfile
 pnpm build
+pnpm release:manifest
 Set-Location ../WRP
 .\target\debug\wrp-trial.exe suite ..\WRP-Platform\dist
 ```
 
 Open the printed loopback URL in two tabs and choose different pilots. Press Enter in the terminal to stop the trial. For a shorter Helios-only session, replace `suite` with `play`. Run `wrp-trial.exe check --report ..\result.json` for a single-machine crash-recovery check. The account page can inspect that JSON in memory without uploading it.
 
+The launcher requires `wrp-local-suite/2`. Pilot one may issue test alloy. Each pilot can transfer and reserve their own holdings. Permissions and inventory belong to the account asset group and do not carry over to another world.
 
 This demonstrates multiple replicated processes on one host. It does not demonstrate public Internet reachability, independent operators or zero-configuration global federation. Do not expose the loopback service to the Internet or use real accounts, assets or private messages.
 
@@ -42,7 +44,7 @@ Open the loopback address printed by Vite. Choose a world in the directory. A ke
 | Alpine station | Calibrate instruments and return to base | Share observations and recover a pending upload |
 | Pelagos atoll | Generate terrain, restore habitats and export a survey | Join an account-authorized survey, reconcile lost replies and export confirmed actions |
 | Community and messages | Inspect connection options | Apply consent, contact, room and mailbox rules |
-| Assets | Review a pending operation in the current session | Transfer, reserve and look up the original operation |
+| Account assets | Inspect device permissions, holdings and pending operations | Issue, transfer, reserve and verify a previous device’s receipt |
 | Studio | Validate and export content manifests | Publication stays under the originating domain's policy |
 
 See the [world clients](src/worlds/README.md) for controls and persistence. The [asset recovery guide](docs/asset-recovery.md) explains how to continue with the native client after a lost response.
@@ -55,7 +57,7 @@ Place the [WRP repository](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alp
 pnpm verify:stack
 ```
 
-`pnpm verify:stack` runs development and production browser tests, a two-player three-world session, a five-service session and the build checks. For a shorter pass, `pnpm check` runs unit tests, checks TypeScript, builds the site and verifies the SHA-256 and CycloneDX inventories, direct routes and bundle limits. The [joint test procedure](docs/verification.md) covers custom binary paths, browser selection and evidence.
+`pnpm verify:stack` runs development and production browser tests, a two-player Helios mission, a five-service session and the build checks. For a shorter pass, `pnpm check` runs unit tests, checks TypeScript, builds the site and verifies the SHA-256 and CycloneDX inventories, direct routes and bundle limits. The [joint test procedure](docs/verification.md) covers custom binary paths, browser selection and evidence.
 
 ## Source map
 

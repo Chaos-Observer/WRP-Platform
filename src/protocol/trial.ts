@@ -11,7 +11,7 @@ const fields = {
 }
 const session = z.strictObject({ ...fields, profile: z.literal('wrp-local-trial/1') })
 const suiteSession = z.strictObject({
-  ...fields, profile: z.literal('wrp-local-suite/1'),
+  ...fields, profile: z.literal('wrp-local-suite/2'),
   service: z.enum(['helios', 'alpine', 'pelagos', 'assets', 'social']),
 })
 export type Pilot = 1 | 2

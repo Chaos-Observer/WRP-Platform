@@ -4,7 +4,7 @@ import { checkActor, chooseServicePlayer, chooseTrialPlayer } from './trial'
 
 const origin = 'http://127.0.0.1:48765'
 const valid = {
-  profile: 'wrp-local-suite/1', service: 'alpine', player: 1,
+  profile: 'wrp-local-suite/2', service: 'alpine', player: 1,
   address: 'http://127.0.0.1:43021', capability: '4'.repeat(64),
 }
 const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
@@ -48,7 +48,7 @@ describe('suite launch', () => {
     for (const body of [
       ...[{ service: 'assets' }, { player: 2 }, { actor: [] }, { address: 'http://127.0.0.1:65536' },
         { address: 'http://localhost:4150' }, { address: 'http://127.0.0.1:4150/' }, { capability: '' },
-        { profile: 'wrp-local-trial/1' }].map(item => JSON.stringify({ ...valid, ...item })),
+        { profile: 'wrp-local-suite/1' }, { profile: 'wrp-local-trial/1' }].map(item => JSON.stringify({ ...valid, ...item })),
       raw.replace('"player":1', '"player":2,"player":1'), raw.replace('"player":1', '"player":1.0'),
       raw + ' '.repeat(1024),
     ]) {

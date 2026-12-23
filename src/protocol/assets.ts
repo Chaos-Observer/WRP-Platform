@@ -7,7 +7,7 @@ export const assetDecimal = z
   .string()
   .regex(/^(0|[1-9][0-9]{0,19})$/)
   .refine((value) => /^(0|[1-9][0-9]{0,19})$/.test(value) && BigInt(value) <= 18446744073709551615n)
-const item = z
+export const assetItem = z
   .string()
   .min(1)
   .refine(
@@ -16,6 +16,7 @@ const item = z
       new TextEncoder().encode(value).length <= 96 &&
       !/[\u0000-\u001f\u007f-\u009f\ud800-\udfff]/u.test(value),
   )
+const item = assetItem
 export const assetDescription = z.strictObject({
   host_profile: z.literal('assets-raft-host/1'),
   actor: assetIdentity,
@@ -31,7 +32,7 @@ export const assetAction = z.union([
   z.strictObject({ Reserve: z.strictObject({ item, quantity: assetDecimal }) }),
   z.strictObject({ Release: z.strictObject({ item, quantity: assetDecimal }) }),
 ])
-const decision = z.strictObject({
+export const assetDecision = z.strictObject({
   operation,
   revision: assetDecimal,
   outcome: z.enum(['Issued', 'Transferred', 'Reserved', 'Released']),
@@ -45,7 +46,7 @@ export const assetBalance = z.strictObject({
   reserved: assetDecimal,
   may_issue: z.boolean(),
 })
-const error = z.union([
+export const assetError = z.union([
   z.enum([
     'NotInitialized',
     'AlreadyInitialized',
@@ -65,9 +66,9 @@ const error = z.union([
 export const assetReply = z.union([
   z.strictObject({ Description: assetDescription }),
   z.strictObject({ Balance: assetBalance }),
-  z.strictObject({ Applied: decision }),
-  z.strictObject({ Found: decision.nullable() }),
-  z.strictObject({ Rejected: error }),
+  z.strictObject({ Applied: assetDecision }),
+  z.strictObject({ Found: assetDecision.nullable() }),
+  z.strictObject({ Rejected: assetError }),
   z.literal('Invalid'),
   z.literal('Unavailable'),
 ])
@@ -143,7 +144,10 @@ export class AssetClient {
   }
   static async connect(address: string, token: string, fetcher: typeof fetch = fetch) {
     const transport = new LoopbackTransport(address, token, fetcher)
-    return new AssetClient(transport, assetDescription.parse(await transport.read('/session')))
+    return AssetClient.fromSession(transport, await transport.read('/session', undefined, true))
+  }
+  static fromSession(transport: LoopbackTransport, description: unknown) {
+    return new AssetClient(transport, assetDescription.parse(description))
   }
   get pending() {
     return this.pendingBytes !== null

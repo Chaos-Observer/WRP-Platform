@@ -6,7 +6,7 @@ export function checkJsonStructure(text: string, integerTokensOnly = false): voi
   function value(depth: number): void {
     if (depth > 8) throw new Error('JSON 嵌套层数超出预算')
     const token = tokens[index++]
-    if (integerTokensOnly && /^-?\d/.test(token) && /[.eE]/.test(token)) {
+    if (integerTokensOnly && /^-?\d/.test(token) && (token === '-0' || /[.eE]/.test(token))) {
       throw new Error('计数必须是 JSON 整数')
     }
     if (token === '{') {

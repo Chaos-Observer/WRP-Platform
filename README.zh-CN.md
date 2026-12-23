@@ -16,12 +16,14 @@ cargo +1.89.0 build --workspace --bins --locked
 Set-Location ../WRP-Platform
 pnpm install --frozen-lockfile
 pnpm build
+pnpm release:manifest
 Set-Location ../WRP
 .\target\debug\wrp-trial.exe suite ..\WRP-Platform\dist
 ```
 
 在两个标签页打开终端显示的本机地址，选择不同探索者。按回车停止。只体验赫利俄斯时将 `suite` 换成 `play`。用 `wrp-trial.exe check --report ..\result.json` 检查单机故障恢复。账户页可以在内存中读取该 JSON，不会上传报告。
 
+启动器要求 `wrp-local-suite/2`。探索者一可发行实验合金。双方使用各自登记的设备查询、转移和预留自己的持仓。资产域的授权与环礁调查相互隔离。
 
 这验证的是一台设备上的多个副本进程，不代表公网可达、独立运营者或零配置全球联邦。不要向公网暴露本地试验，也不要使用真实账户、资产或私人消息。
 
@@ -40,14 +42,14 @@ pnpm dev
 | 北岭气象站 | 校准仪器并回到基站 | 共同观测并恢复未确认的上传 |
 | 沧海环礁 | 生成岛屿、修复栖息地、导出调查 | 用已登记设备共同调查、找回未决操作、导出已确认记录 |
 | 社区与消息 | 查看连接要求 | 按同意、拉黑和房间权限访问消息 |
-| 资产 | 复核当前会话的待确认操作 | 转账、预留、查询原操作 |
+| 账户资产 | 查看设备权限、分页盘点和复核文件 | 发行、转交、预留、释放和跨设备只读复核 |
 | 创作空间 | 校验并导出内容清单 | 发布权限由目标域决定 |
 
 [世界客户端](src/worlds/README.md)说明操作方式和存档边界。[资产恢复指南](docs/asset-recovery.md)说明怎样在门户关闭后用原生客户端查回交易结果。
 
 ## 验证与部署
 
-把 WRP 源码放在同级的 `../WRP`，按[联合验证](docs/verification.md)准备原生程序，再运行 `pnpm verify:stack`。完整栈验证包括开发与生产浏览器测试、双人三世界体验和五服务联合试验。`pnpm check` 运行类型、单元测试、构建、路由、文件摘要和资源体积检查。
+把 WRP 源码放在同级的 `../WRP`，按[联合验证](docs/verification.md)准备原生程序，再运行 `pnpm verify:stack`。完整栈验证包括开发与生产浏览器测试、双人海岸任务和五服务联合试验。`pnpm check` 运行类型、单元测试、构建、路由、文件摘要和资源体积检查。
 
 目标域名为 `openwrp.space`。通过[部署指南](docs/deploy-openwrp-space.md)将验证过的 `dist/` 部署到 Cloudflare Pages 或 Caddy。目前域名没有 apex A 或 AAAA 记录，尚未证明公网 HTTPS 可用。
 

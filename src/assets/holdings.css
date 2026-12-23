@@ -1,0 +1,45 @@
+.holdings { margin: 20px 0; }
+.holdings header, .holding-summary, .holding-access { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.holdings header, .holding-summary { justify-content: space-between; }
+.holdings header button {
+  border: 1px solid #4e7186;
+  border-radius: 9px;
+  background: #152839;
+  color: #dbf5ff;
+  padding: 10px 14px;
+}
+.holding-access span {
+  font-size: 12px;
+  line-height: 1.7;
+  border: 1px solid #38605d;
+  padding: 2px 10px;
+  border-radius: 24px;
+  background: #102e31;
+  color: #a2efdb;
+}
+.holding-summary { color: #a9bbd0; font-size: 13px; padding: 16px 0 8px; }
+.holdings table { border-spacing: 0; width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.holdings th, .holdings td {
+  border-bottom: 1px solid #324259;
+  text-align: right;
+  overflow-wrap: anywhere;
+  padding: 12px 0 12px 8px;
+  font-size: 14px;
+}
+.holdings th:first-child { width: 40%; padding-left: 0; text-align: left; }
+.holdings thead { color: #a9bbd0; }
+.holdings tbody button {
+  text-align: left;
+  color: #99dfff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  background: none;
+  overflow-wrap: anywhere;
+  border: 0;
+  font: inherit;
+  max-width: 100%;
+  padding: 8px 0;
+}
+.holdings details { margin-top: 18px; }
+.holdings summary { color: #c3d6ec; cursor: pointer; font-size: 14px; padding-block: 8px; }
+.holding-empty { border: 1px dashed #344658; border-radius: 10px; padding: 18px; }

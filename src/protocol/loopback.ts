@@ -1,5 +1,11 @@
 import { checkJsonStructure } from './jsonStructure'
 
+export class CompanionStatusError extends Error {
+  constructor(readonly status: number) {
+    super(`Companion request failed (${status})`)
+  }
+}
+
 // One user-selected local companion. The capability never leaves this object.
 export class LoopbackTransport {
   readonly base: string
@@ -13,12 +19,12 @@ export class LoopbackTransport {
     this.capability = capability
     this.fetcher = fetcher.bind(globalThis)
   }
-  async read(path: '/session' | '/request', body?: string, integerJson = false): Promise<unknown> {
+  async read(path: '/session' | '/request', body?: string, integerJson = false, maximumBytes = 262144): Promise<unknown> {
     const response = await this.fetcher(this.base + path, { method: body === undefined ? 'GET' : 'POST',
       headers: { Authorization: `Bearer ${this.capability}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body, credentials: 'omit', cache: 'no-store', redirect: 'error', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000) })
-    if (!response.ok) throw new Error(`Companion request failed (${response.status})`)
-    return readBoundedJson(response, 262144, integerJson)
+    if (!response.ok) throw new CompanionStatusError(response.status)
+    return readBoundedJson(response, Math.min(maximumBytes, 262144), integerJson)
   }
 }
 

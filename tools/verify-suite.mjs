@@ -87,12 +87,42 @@ export async function verifySuite(browser, url) {
 
   for (const page of tabs) await enter(page, '资产', 'assets')
   await expect(button(two, '发行测试物品')).toHaveCount(0)
+  await expect(one.getByTestId('asset-access')).toContainText('可发行')
+  await expect(two.getByTestId('asset-access')).toContainText('可支配')
+  await expect(two.getByTestId('asset-access')).not.toContainText('可发行')
+  await expect(two.getByTestId('asset-inventory')).toContainText('还没有持仓')
   await one.getByLabel('数量', { exact: true }).fill('10')
   await button(one, '发行测试物品').click()
   await expect(one.getByTestId('asset-available')).toHaveText('10')
   await one.getByLabel('目标主体').selectOption({ label: '探索者二' })
   await one.getByLabel('数量', { exact: true }).fill('4')
+  let sends = 0, lookups = 0
+  await one.route('**/request', async route => {
+    const payload = route.request().postDataJSON()
+    if (payload.profile === 'account-assets-raft-host/1') {
+      if (payload.command.Lookup) lookups++
+      if (payload.command.Submit?.action.Transfer) {
+        sends++
+        if (sends === 1) {
+          const response = await route.fetch()
+          assert.equal(response.ok(), true)
+          await route.abort('failed')
+          return
+        }
+      }
+    }
+    await route.continue()
+  })
   await button(one, '转移可用物品').click()
+  await expect(button(one, '查询原资产操作')).toBeEnabled()
+  await inspect(one)
+  await one.reload()
+  await button(one, '探索者一').click()
+  await expect(button(one, '查询原资产操作')).toBeEnabled()
+  await button(one, '查询原资产操作').click()
+  await expect(one.getByTestId('asset-status')).toContainText('只读复核通过')
+  assert.deepEqual([sends, lookups], [1, 1])
+  await button(one, '读取本人资产余额').click()
   await expect(one.getByTestId('asset-available')).toHaveText('6')
   await button(two, '读取本人资产余额').click()
   await expect(two.getByTestId('asset-available')).toHaveText('4')
@@ -100,7 +130,10 @@ export async function verifySuite(browser, url) {
   await button(two, '预留物品').click()
   await expect(two.getByTestId('asset-reserved')).toHaveText('1')
   await expect(two.getByTestId('asset-available')).toHaveText('3')
-  console.log('PASS controlled issuance, transfer and reservation conserved ten units')
+  await expect(two.getByTestId('asset-inventory').getByRole('row').nth(1).getByRole('cell')).toHaveText(['3', '1'])
+  await expect(one.getByTestId('asset-inventory').getByRole('row').nth(1).getByRole('cell')).toHaveText(['6', '0'])
+  await inspect(two)
+  console.log('PASS account grants, one lost transfer reply, read-only recovery after reload and ten units conserved')
 
   for (const page of tabs) await enter(page, '消息', 'social')
   await button(one, '发送合成私信测试').click()
@@ -127,6 +160,7 @@ export async function verifySuite(browser, url) {
   await expect(two.getByTestId('asset-reserved')).toHaveText('1')
   await button(two, '释放预留').click()
   await expect(two.getByTestId('asset-available')).toHaveText('4')
+  await expect(two.getByTestId('asset-inventory').getByRole('row').nth(1).getByRole('cell')).toHaveText(['4', '0'])
   await enter(two, '环礁', 'pelagos')
   await expect(two.getByText('共同调查进度 2 / 6')).toBeVisible()
   await enter(two, '雪山', 'alpine')
