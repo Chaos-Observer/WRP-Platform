@@ -138,7 +138,10 @@ test(`two actual browser clients complete gather-return-build in Rust QUIC ${run
         }
         // Simulate a tab reload after the host committed but before the client
         // received its acknowledgement. Re-enter capability only in memory.
-        await page.reload()
+        // The connected request may still be pending after a leader cutover.
+        // Wait for the new document to parse, then let connectPage and the
+        // operation assertions verify service recovery explicitly.
+        await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 })
         await connectPage(page, companions[0].address, companions[0].capability!)
         await expect(page.locator('.pending-operation')).toBeVisible()
         await page.getByRole('button', { name: '查询原操作' }).click()

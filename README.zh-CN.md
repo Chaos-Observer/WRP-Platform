@@ -4,15 +4,26 @@
 
 WRP Platform 是一个可替换的 Web 客户端。你可以直接试玩三种世界，生成并导出一座岛屿，也可以通过本机 Rust 伴随程序连接自己选择的节点。关闭网页后，节点和独立客户端仍能运行。账户、权限、资产及共享状态由对应的域维护。
 
-**0.1.0-alpha.5 受控预览版**仅用于合成数据。静态目录不显示实时在线人数。公开联邦、生产密钥托管和生产级端到端加密通信仍待验证。
+**发布状态。**组合下载包尚未发布。只有受控预览通过构建和来源证明检查后，下载页才会提供文件。浏览器体验使用合成数据。本 alpha 尚未提供公网联邦、生产密钥托管或端到端加密消息。
 
-## 直接试玩组合包
+## 运行本地组合试验
 
-通过可信渠道核对组合包 ZIP 摘要，解压后在 Windows 双击 `Suite.cmd`，Linux 运行 `./bin/wrp-trial suite`。同一台机器启动五组三副本服务，两人可在海岸、雪山和环礁之间切换，转交实验合金，验证关注同意、消息收取与房间邀请。身份和进度仅在本轮保留，最长 30 分钟。
+从 `WRP-Platform` 仓库根目录执行以下命令，从并列仓库构建 Rust 试验程序和静态门户。试验会在一台电脑上启动五组相互隔离的服务。两个浏览器标签可以体验三种环境、转交实验合金并使用合成社区功能。最长运行 30 分钟，结束时清理临时身份。
 
-只体验海岸世界时，在 Windows 双击 `Play.cmd`，Linux 运行 `./bin/wrp-trial play`。用两个标签打开终端显示的本机地址，选择不同探索者并加入同一前哨。分头采集后在信标旁交接材料，由一位探索者建造。关闭页面后副本继续运行，按回车停止并清理临时数据。试用无需安装开发工具。
+```powershell
+Set-Location ../WRP
+cargo +1.89.0 build --workspace --bins --locked
+Set-Location ../WRP-Platform
+pnpm install --frozen-lockfile
+pnpm build
+Set-Location ../WRP
+.\target\debug\wrp-trial.exe suite ..\WRP-Platform\dist
+```
 
-用 `Check.cmd` 或 `./bin/wrp-trial check --report ../result.json` 验证本机故障恢复。在「连接节点」页选择生成的 JSON，可以离线查看结果。页面不上传报告。
+在两个标签页打开终端显示的本机地址，选择不同探索者。按回车停止。只体验赫利俄斯时将 `suite` 换成 `play`。用 `wrp-trial.exe check --report ..\result.json` 检查单机故障恢复。账户页可以在内存中读取该 JSON，不会上传报告。
+
+
+这验证的是一台设备上的多个副本进程，不代表公网可达、独立运营者或零配置全球联邦。不要向公网暴露本地试验，也不要使用真实账户、资产或私人消息。
 
 ## 从源码运行
 
@@ -36,9 +47,9 @@ pnpm dev
 
 ## 验证与部署
 
-把 WRP 源码放在同级的 `../WRP`，按[联合验证](docs/verification.md)准备原生程序，再运行 `pnpm verify:stack`。仅检查类型、单元测试、构建、路由、文件摘要和资源体积时可运行 `pnpm check`。
+把 WRP 源码放在同级的 `../WRP`，按[联合验证](docs/verification.md)准备原生程序，再运行 `pnpm verify:stack`。完整栈验证包括开发与生产浏览器测试、双人三世界体验和五服务联合试验。`pnpm check` 运行类型、单元测试、构建、路由、文件摘要和资源体积检查。
 
-目标域名为 `openwrp.space`。通过[部署指南](docs/deploy-openwrp-space.md)将验证过的 `dist/` 部署到 Cloudflare Pages 或 Caddy。公网可用性以外网 HTTPS 验证结果为准。
+目标域名为 `openwrp.space`。通过[部署指南](docs/deploy-openwrp-space.md)将验证过的 `dist/` 部署到 Cloudflare Pages 或 Caddy。目前域名没有 apex A 或 AAAA 记录，尚未证明公网 HTTPS 可用。
 
 ## 工程导航
 

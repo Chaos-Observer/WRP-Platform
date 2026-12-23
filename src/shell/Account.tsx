@@ -13,6 +13,7 @@ export function Account() {
           统一账户、设备恢复与跨世界资产库是 WRP
           的设计目标。当前可用的是用户自有伴随客户端与指定世界的真实连接。
         </p>
+        <NavLink className="text-link" to="/download">下载客户端并检查安装包 →</NavLink>
       </section>
       <div className="connection-grid">
         <section className="connect-card">

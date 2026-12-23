@@ -7,6 +7,12 @@ import { fileURLToPath } from 'node:url'
 import { sourceInventory } from './release-sources.mjs'
 import { gzipSync } from 'node:zlib'
 import { origin, pages, pageTitle } from '../src/shell/routes.ts'
+import { devices, releaseInfo } from '../src/shell/download/catalog.ts'
+import { published } from '../src/shell/download/release.ts'
+
+if (published) {
+  for (const { id } of devices) releaseInfo(published, id)
+}
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url))
 const read = file => readFileSync(resolve(root, file), 'utf8')

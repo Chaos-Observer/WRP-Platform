@@ -6,6 +6,7 @@ import { Account } from './Account'
 import { Navigation } from './Navigation'
 import { WorldDirectory } from './catalog/Directory'
 
+const Download = lazy(() => import('./download/Download'))
 const SuiteLayout = lazy(() => import('./suite/SuiteLayout'))
 const AssetWorkspace = lazy(() => import('../assets/AssetWorkspace'))
 const PlayableWorld = lazy(() => import('../worlds/PlayableWorld'))
@@ -34,6 +35,7 @@ export default function App() {
       <Suspense fallback={loading}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/download" element={<Download />} />
           <Route path="/worlds" element={<WorldDirectory />} />
           <Route path="/world/pelagos" element={<PelagosExplorer />} />
           <Route path="/world/alpine" element={<PlayableWorld key="alpine" alpine />} />

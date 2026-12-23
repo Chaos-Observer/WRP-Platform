@@ -10,6 +10,7 @@ const nav = [
   { to: '/inbox', icon: '▤', label: '消息' },
   { to: '/assets', icon: '◇', label: '资产' },
   { to: '/studio', icon: '✳', label: '创作' },
+  { to: '/download', icon: '↓', label: '下载客户端' },
 ]
 
 function Sidebar() {

@@ -1,7 +1,7 @@
 {
   "name": "wrp-platform-web",
   "private": true,
-  "version": "0.1.0-alpha.5",
+  "version": "0.1.0-alpha.6",
   "type": "module",
   "scripts": {
     "dev": "node node_modules/vite/bin/vite.js --host 127.0.0.1",
@@ -14,6 +14,7 @@
     "check": "pnpm test && pnpm build && pnpm release:manifest && pnpm verify:dist",
     "preview:production": "pnpm build && pnpm preview",
     "verify:dist": "node tools/check-site.mjs",
+    "verify:downloads": "node tools/check-downloads.mjs",
     "verify:site": "node tools/check-site.mjs https://openwrp.space",
     "verify:trial": "node tools/verify-trial.mjs",
     "verify:suite": "node tools/verify-trial.mjs --suite",

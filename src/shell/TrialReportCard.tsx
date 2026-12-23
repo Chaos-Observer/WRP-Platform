@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { decodeTrialReport, MAX_TRIAL_BYTES, trialSteps, type TrialReport } from '../protocol/trialReport'
 import './trialReport.css'
 
@@ -56,6 +57,14 @@ export default function TrialReportCard() {
   const [error, setError] = useState(false)
   const [reading, setReading] = useState(false)
   const sequence = useRef(0)
+  const section = useRef<HTMLElement>(null)
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash === '#trial-report' && section.current) {
+      section.current.focus({ preventScroll: true })
+      section.current.scrollIntoView({ block: 'center' })
+    }
+  }, [hash])
   const clear = () => {
     sequence.current++
     setReport(null)
@@ -77,7 +86,7 @@ export default function TrialReportCard() {
     }
   }
   return (
-    <section className="connect-card trial-review" aria-labelledby="trial-review-title">
+    <section id="trial-report" ref={section} tabIndex={-1} className="connect-card trial-review" aria-labelledby="trial-review-title">
       <span className="eyebrow">LOCAL CHECK · QUIC</span>
       <h2 id="trial-review-title">查看本机验证报告</h2>
       <p>运行体验包中的 <code>Check.cmd</code> 或 <code>wrp-trial check --report result.json</code>，再选择生成的 JSON。文件只在本页内存中处理，不上传、不保存。</p>

@@ -4,15 +4,26 @@
 
 **An open web client for worlds operated by their participants.** Explore three interactive environments in a browser, create a seeded island or connect a local Rust companion to a WRP node you choose. Identity, permissions, assets and shared state stay with the selected domains. Closing the portal leaves the nodes and independent clients running.
 
-**0.1.0-alpha.5 · Controlled preview.** Use synthetic data. The directory is static and makes no live availability claims. Public federation, production key custody and end-to-end encrypted messaging are outside this build.
+**Release status.** A combined download is not published yet. The download page stays unavailable until a controlled preview passes its build and provenance checks. Browser experiences use synthetic data. This alpha does not provide public federation, production key custody or end-to-end encrypted messaging.
 
-## Try the combined preview
+## Run the local combined trial
 
-For a five-service trial, verify the combined ZIP digest and start `Suite.cmd` on Windows or `./bin/wrp-trial suite` on Linux. Two pilots can enter three worlds, transfer experimental alloy and try consent-based synthetic messaging. Five independent groups share one machine for up to 30 minutes. Each service authenticates its own sessions.
+From the WRP-Platform repository root, build the Rust trial and static portal from the sibling repositories. This runs five isolated service groups on one computer. Two browser tabs can explore three environments, transfer experimental alloy and use synthetic community features. The trial lasts up to 30 minutes and clears its temporary identities when stopped.
 
-For a smaller session, extract the verified combined WRP build and run `Play.cmd` on Windows or `./bin/wrp-trial play` on Linux. Open the printed URL in two tabs, choose different pilots and join the same outpost. Collect samples separately, meet at the beacon and hand them to the builder. The Rust processes keep the shared state while the terminal is running. Press Enter to stop. This local session is disposable and requires no account or development tools.
+```powershell
+Set-Location ../WRP
+cargo +1.89.0 build --workspace --bins --locked
+Set-Location ../WRP-Platform
+pnpm install --frozen-lockfile
+pnpm build
+Set-Location ../WRP
+.\target\debug\wrp-trial.exe suite ..\WRP-Platform\dist
+```
 
-Use `Check.cmd` or `./bin/wrp-trial check --report ../result.json` to run a single-machine crash recovery test. On the account page, the report reader checks the JSON in memory without uploading it.
+Open the printed loopback URL in two tabs and choose different pilots. Press Enter in the terminal to stop the trial. For a shorter Helios-only session, replace `suite` with `play`. Run `wrp-trial.exe check --report ..\result.json` for a single-machine crash-recovery check. The account page can inspect that JSON in memory without uploading it.
+
+
+This demonstrates multiple replicated processes on one host. It does not demonstrate public Internet reachability, independent operators or zero-configuration global federation. Do not expose the loopback service to the Internet or use real accounts, assets or private messages.
 
 ## Run locally
 
@@ -44,7 +55,7 @@ Place the [WRP repository](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alp
 pnpm verify:stack
 ```
 
-`pnpm verify:stack` includes development and production browser tests, a two-player session and the build checks. For a shorter pass, `pnpm check` runs unit tests, checks TypeScript, builds the site and verifies the SHA-256 and CycloneDX inventories, direct routes and bundle limits. The [joint test procedure](docs/verification.md) covers custom binary paths, browser selection and evidence.
+`pnpm verify:stack` runs development and production browser tests, a two-player three-world session, a five-service session and the build checks. For a shorter pass, `pnpm check` runs unit tests, checks TypeScript, builds the site and verifies the SHA-256 and CycloneDX inventories, direct routes and bundle limits. The [joint test procedure](docs/verification.md) covers custom binary paths, browser selection and evidence.
 
 ## Source map
 
@@ -60,6 +71,6 @@ pnpm verify:stack
 
 ## Host the portal
 
-The target origin is `https://openwrp.space`. Deploy the exact verified `dist/` directory on Cloudflare Pages or Caddy using the [hosting guide](docs/deploy-openwrp-space.md). A local build does not establish DNS or public availability. Users can run the web client on another origin with a correspondingly configured companion.
+The target origin is `https://openwrp.space`. Deploy the exact verified `dist/` directory on Cloudflare Pages or Caddy using the [hosting guide](docs/deploy-openwrp-space.md). A local build does not establish DNS or public availability. The domain currently has no apex A or AAAA record. Users can run the web client on another origin with a correspondingly configured companion.
 
 The [architecture guide](docs/architecture.md) describes the trust boundary. Wire contracts belong in WRP. Follow [AGENTS.md](AGENTS.md) when changing adapters. This project uses the [Apache License 2.0](LICENSE). Third-party dependencies retain their respective licenses.

@@ -12,6 +12,8 @@
   .content-wrap { padding: 0 17px; }
   .mobile-nav {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
     padding: 8px 18px;
     border-bottom: 1px solid var(--line);
