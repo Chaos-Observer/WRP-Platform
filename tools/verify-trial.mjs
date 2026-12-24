@@ -34,6 +34,10 @@ const child = spawn(join(bin, process.platform === 'win32' ? 'wrp-trial.exe' : '
 })
 const exit = once(child, 'exit')
 let browser
+const failures = []
+async function cleanup(action) {
+  try { await action() } catch (error) { failures.push(error) }
+}
 try {
   const lines = createInterface({ input: child.stdout })
   const [url] = await Promise.race([
@@ -48,16 +52,26 @@ try {
   })
   if (suite) await verifySuite(browser, url)
   else await verifyHelios(browser, url)
+} catch (error) {
+  // Preserve the first readiness or interaction failure even if the failed
+  // process also returns a nonzero status. Still run each cleanup check.
+  failures.push(error)
 } finally {
-  await browser?.close()
-  if (child.exitCode === null && child.signalCode === null) child.stdin.end()
-  const deadline = setTimeout(() => child.kill(), suite ? 45_000 : 15_000)
-  const [code] = await exit.finally(() => clearTimeout(deadline))
-  if (scratch) await rm(scratch, { recursive: true, force: true })
-  assert.equal(code, 0, 'Launcher must shut down cleanly')
-  assert.deepEqual(await readdir(temporary), [], 'Launcher did not clean its temporary directory')
-  await rmdir(temporary)
+  await cleanup(() => browser?.close())
+  await cleanup(async () => {
+    if (child.exitCode === null && child.signalCode === null) child.stdin.end()
+    const deadline = setTimeout(() => child.kill(), suite ? 45_000 : 15_000)
+    const [code] = await exit.finally(() => clearTimeout(deadline))
+    assert.equal(code, 0, 'Launcher must shut down cleanly')
+  })
+  if (scratch) await cleanup(() => rm(scratch, { recursive: true, force: true }))
+  await cleanup(async () => {
+    assert.equal((await readdir(temporary)).length, 0, 'Launcher did not clean its temporary directory')
+    await rmdir(temporary)
+  })
 }
+if (failures.length === 1) throw failures[0]
+if (failures.length) throw new AggregateError(failures, 'Trial and cleanup failures')
 console.log('PASS clean launcher shutdown and disposable identities')
 
 async function verifyHelios(browser, url) {

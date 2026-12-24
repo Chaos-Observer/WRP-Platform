@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Chaos-Observer/WRP
-          ref: 498d08e940e48d1972f608d4318bf4bc8b6b6ab3
+          ref: 3b25a1cedb797ed21e9cd586e2123f0ab033d5d3
           path: WRP
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -57,7 +57,7 @@ jobs:
         working-directory: WRP-Platform
         run: pnpm check
         env:
-          WRP_CORE_SOURCE_REVISION: 498d08e940e48d1972f608d4318bf4bc8b6b6ab3
+          WRP_CORE_SOURCE_REVISION: 3b25a1cedb797ed21e9cd586e2123f0ab033d5d3
           WRP_REQUIRE_CLEAN: '1'
           WRP_PLATFORM_SOURCE_REVISION: ${{ github.sha }}
       - name: Check the Chrome channel on the runner
