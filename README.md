@@ -4,9 +4,17 @@
 
 **An open web client for worlds operated by their participants.** Explore three interactive environments in a browser, create a seeded island or connect a local Rust companion to a WRP node you choose. Identity, permissions, assets and shared state stay with the selected domains. Closing the portal leaves the nodes and independent clients running.
 
-**Release status.** A combined download is not published yet. The download page stays unavailable until a controlled preview passes its build and provenance checks. Browser experiences use synthetic data. This alpha does not provide public federation, production key custody or end-to-end encrypted messaging.
+**Release status.** [Controlled preview 0.1.0-alpha.13](https://github.com/Chaos-Observer/WRP/releases/tag/wrp-preview-v0.1.0-alpha.13) is available for Windows x64, Linux x64 and Linux ARM64. All 16 hosted files passed independent archive, checksum and GitHub build-provenance checks. The applications are unsigned. Browser experiences use synthetic data. This alpha does not provide public federation, production key custody or end-to-end encrypted messaging.
 
-## Run the local combined trial
+## Try the published preview
+
+1. Choose the combined ZIP for your operating system from the [release page](https://github.com/Chaos-Observer/WRP/releases/tag/wrp-preview-v0.1.0-alpha.13). It contains both the web client and Rust programs. The `-native` variant contains the programs only.
+2. Check the archive and its build provenance using the [verification procedure](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/current/release-design/artifact-procedure.md#verify-the-hosted-release-before-running-it), then extract to a fresh directory.
+3. On Windows, open `Suite.cmd`. On Linux, run `./bin/wrp-trial suite` from the extracted directory. Open the printed loopback URL in two tabs and select different pilots. Press Enter in the terminal to stop.
+
+The portal's download page also computes a selected ZIP's SHA-256 locally. It neither uploads nor executes that file. The published kit embeds the exact portal revision recorded in the release, which can precede this website's source revision.
+
+## Build the local combined trial
 
 From the WRP-Platform repository root, build the Rust trial and static portal from the sibling repositories. This runs five isolated service groups on one computer. Two browser tabs can explore three environments, transfer experimental alloy and use synthetic community features. The trial lasts up to 30 minutes and clears its temporary identities when stopped.
 

@@ -4,9 +4,17 @@
 
 WRP Platform 是一个可替换的 Web 客户端。你可以直接试玩三种世界，生成并导出一座岛屿，也可以通过本机 Rust 伴随程序连接自己选择的节点。关闭网页后，节点和独立客户端仍能运行。账户、权限、资产及共享状态由对应的域维护。
 
-**发布状态。**组合下载包尚未发布。只有受控预览通过构建和来源证明检查后，下载页才会提供文件。浏览器体验使用合成数据。本 alpha 尚未提供公网联邦、生产密钥托管或端到端加密消息。
+**发布状态。**[受控预览 0.1.0-alpha.13](https://github.com/Chaos-Observer/WRP/releases/tag/wrp-preview-v0.1.0-alpha.13) 已提供 Windows x64、Linux x64 和 Linux ARM64 下载。16 个托管文件已通过独立的归档、摘要与 GitHub 构建来源核验。应用程序尚未签名。浏览器体验使用合成数据。本 alpha 尚未提供公网联邦、生产密钥托管或端到端加密消息。
 
-## 运行本地组合试验
+## 使用已发布的体验包
+
+1. 在[发布页](https://github.com/Chaos-Observer/WRP/releases/tag/wrp-preview-v0.1.0-alpha.13)选择对应系统的组合 ZIP，其中包含网页和 Rust 程序。名称带 `-native` 的版本只包含原生程序。
+2. 按照[核验流程](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/current/release-design/artifact-procedure.md#verify-the-hosted-release-before-running-it)检查文件和构建来源，再解压到新目录。
+3. Windows 双击 `Suite.cmd`。Linux 在解压目录执行 `./bin/wrp-trial suite`。打开终端显示的本机地址，在两个标签页选择不同探索者，按回车结束试验。
+
+门户下载页可以在本机计算所选 ZIP 的 SHA-256，不会上传或执行文件。发布包内的网页绑定发布记录中的固定版本，可能早于当前网站源码。
+
+## 从源码构建组合试验
 
 从 `WRP-Platform` 仓库根目录执行以下命令，从并列仓库构建 Rust 试验程序和静态门户。试验会在一台电脑上启动五组相互隔离的服务。两个浏览器标签可以体验三种环境、转交实验合金并使用合成社区功能。最长运行 30 分钟，结束时清理临时身份。
 

@@ -16,7 +16,11 @@ test('Link checkpoint replays offline, protects edits and exports a native conti
   await context.setOffline(true)
   const requests:string[]=[]
   page.on('request', req=>requests.push(req.url()))
-  await page.getByLabel('检查点文件').setInputFiles(file)
+  // Read reviewed fixture bytes in the test process so browser and native inputs
+  // stay identical on transparent file encryption filesystems.
+  await page.getByLabel('检查点文件').setInputFiles({
+    name: 'pelagos-alpha2.json', mimeType: 'application/json', buffer: readFileSync(file),
+  })
   const hash=page.getByLabel('预期检查点 SHA-256')
   const load=page.getByRole('button',{name:'核验并载入'})
   await hash.fill(sha)
