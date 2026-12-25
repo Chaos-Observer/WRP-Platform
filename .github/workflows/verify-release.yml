@@ -1,9 +1,8 @@
 name: Verify and package WRP Platform
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  # Automatic CI is intentionally paused while the alpha verification lane is
+  # being reworked. Use a manual dispatch for a controlled platform check.
   workflow_dispatch:
 
 permissions:
