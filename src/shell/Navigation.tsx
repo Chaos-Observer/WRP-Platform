@@ -11,6 +11,7 @@ const nav = [
   { to: '/assets', icon: '◇', label: '资产' },
   { to: '/studio', icon: '✳', label: '创作' },
   { to: '/download', icon: '↓', label: '下载客户端' },
+  { to: '/console', icon: '⌘', label: '运行工作台' },
 ]
 
 function Sidebar() {

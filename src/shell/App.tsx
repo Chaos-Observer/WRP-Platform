@@ -12,7 +12,9 @@ const AssetWorkspace = lazy(() => import('../assets/AssetWorkspace'))
 const PlayableWorld = lazy(() => import('../worlds/PlayableWorld'))
 const SocialWorkspace = lazy(() => import('../social/SocialWorkspace'))
 const PelagosExplorer = lazy(() => import('../worlds/pelagos/PelagosExplorer'))
+const OrbitalCity = lazy(() => import('../worlds/orbital/OrbitalCity'))
 const ContentStudio = lazy(() => import('../content/ContentStudio'))
+const PlatformConsole = lazy(() => import('../platform/PlatformConsole'))
 
 function MissingPage() {
   return (
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/download" element={<Download />} />
           <Route path="/worlds" element={<WorldDirectory />} />
           <Route path="/world/pelagos" element={<PelagosExplorer />} />
+          <Route path="/world/orbital-city" element={<OrbitalCity />} />
           <Route path="/world/alpine" element={<PlayableWorld key="alpine" alpine />} />
           <Route path="/world/helios" element={<PlayableWorld key="helios" />} />
           <Route path="/community" element={<SocialWorkspace />} />
@@ -45,6 +48,7 @@ export default function App() {
           <Route path="/studio" element={<ContentStudio />} />
           <Route path="/assets" element={<AssetWorkspace />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/console" element={<PlatformConsole />} />
           <Route path="*" element={<MissingPage />} />
         </Routes>
       </Suspense>

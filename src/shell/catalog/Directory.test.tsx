@@ -5,13 +5,13 @@ import { PlayableGrid, WorldDirectory } from './Directory'
 import { concepts, playable, selectWorlds } from './worlds'
 
 describe('directory preview', () => {
-  it('only links directly to the three playable scenes', () => {
+  it('only links directly to the playable scenes', () => {
     render(
       <MemoryRouter>
         <PlayableGrid />
       </MemoryRouter>,
     )
-    expect(screen.getAllByRole('link')).toHaveLength(3)
+    expect(screen.getAllByRole('link')).toHaveLength(4)
     for (const entry of playable) {
       expect(screen.getByRole('link', { name: '试玩' + entry.name })).toHaveAttribute(
         'href',
@@ -25,7 +25,7 @@ describe('directory preview', () => {
     expect(selectWorlds('all', '样本')).toEqual([playable[2]])
     expect(selectWorlds('creative', '')).toEqual([concepts[1], concepts[2]])
     expect(selectWorlds('online', '')).toEqual([])
-    expect(new Set([...concepts, ...playable].map((entry) => entry.id)).size).toBe(6)
+    expect(new Set([...concepts, ...playable].map((entry) => entry.id)).size).toBe(7)
   })
 
   it('supports direct filtered navigation, empty results and reset', () => {
@@ -35,7 +35,7 @@ describe('directory preview', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('button', { name: '3D 场景' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByRole('article')).toHaveLength(3)
+    expect(screen.getAllByRole('article')).toHaveLength(4)
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '校准' } })
     expect(screen.getByRole('link', { name: '试玩北岭气象站' })).toBeVisible()
     expect(screen.getAllByRole('article')).toHaveLength(1)
@@ -44,7 +44,7 @@ describe('directory preview', () => {
     expect(screen.getByText('没有实时节点数据')).toBeVisible()
     fireEvent.click(screen.getByRole('button', { name: '查看全部世界' }))
     expect(screen.getByRole('searchbox')).toHaveValue('')
-    expect(screen.getAllByRole('article')).toHaveLength(6)
+    expect(screen.getAllByRole('article')).toHaveLength(7)
     for (const entry of concepts) {
       const card = screen.getByRole('heading', { name: entry.name }).closest('article')!
       expect(within(card).queryByRole('link')).toBeNull()

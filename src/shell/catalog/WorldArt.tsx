@@ -8,6 +8,7 @@ export function WorldArt({ id }: { id: Playable['id'] }) {
     pelagos: ['#165780', '#91e5e3'],
     alpine: ['#253864', '#b9c9e7'],
     helios: ['#593963', '#ffa273'],
+    'orbital-city': ['#050918', '#304a78'],
   }[id]
   return (
     <svg
@@ -102,6 +103,22 @@ export function WorldArt({ id }: { id: Playable['id'] }) {
           <path d="M249 50h18v9h-18Z" fill="#fff7c0" />
           <path d="M249 51 155 43 249 58Z" fill="#ffe7ad" opacity=".48" />
           <path d="M252 79h5v9h-5Zm-2 22h5v9h-5Z" fill="#694357" />
+        </>
+      )}
+      {id === 'orbital-city' && (
+        <>
+          <circle cx="244" cy="65" r="34" fill="#2e91aa" opacity=".8" />
+          <circle cx="244" cy="65" r="42" fill="none" stroke="#6be7dc" strokeWidth="2" opacity=".75" />
+          <ellipse cx="180" cy="91" rx="122" ry="28" fill="none" stroke="#efb975" strokeWidth="4" opacity=".9" transform="rotate(-16 180 91)" />
+          <ellipse cx="180" cy="91" rx="104" ry="19" fill="none" stroke="#63d9d1" strokeWidth="2" opacity=".8" transform="rotate(-16 180 91)" />
+          <g fill="#b8f5f0">
+            <rect x="96" y="74" width="7" height="19" rx="2" />
+            <rect x="111" y="70" width="8" height="24" rx="2" />
+            <rect x="127" y="76" width="6" height="17" rx="2" />
+            <rect x="143" y="67" width="9" height="27" rx="2" />
+            <rect x="159" y="73" width="7" height="21" rx="2" />
+          </g>
+          <path d="M60 142h240" stroke="#7ea6cf" strokeWidth="1" opacity=".5" />
         </>
       )}
     </svg>

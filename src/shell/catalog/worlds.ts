@@ -1,3 +1,4 @@
+import { worldManifest } from '../../worlds/manifest'
 /** Catalogue ids are stable local routes, never peer identities or runtime status. */
 export const playable = [
   {
@@ -6,6 +7,7 @@ export const playable = [
     tag: '海岛调查',
     description: '探索种子地形，修复三处海岸栖息地。',
     access: '本地重放 · 可用账户协作',
+    manifest: worldManifest('pelagos'),
   },
   {
     id: 'alpine',
@@ -13,6 +15,7 @@ export const playable = [
     tag: '协作观测',
     description: '校准雪场仪器，返回基站汇总读数。',
     access: '本地体验 · 可连接协作节点',
+    manifest: worldManifest('alpine'),
   },
   {
     id: 'helios',
@@ -20,6 +23,15 @@ export const playable = [
     tag: '采集建造',
     description: '沿海岸采集三件样本，点亮信标。',
     access: '本地体验 · 可连接共同世界',
+    manifest: worldManifest('helios'),
+  },
+  {
+    id: 'orbital-city',
+    name: '曙光轨道城',
+    tag: '程序化轨道城',
+    description: '在固定种子生成的轨道城市中选择居住环、港口或实验穹顶。',
+    access: '3D 预览 · 可连接 DomainInstance',
+    manifest: worldManifest('orbital-city'),
   },
 ] as const
 

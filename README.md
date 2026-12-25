@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Runtime and protocol](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alpha) · [Verification](docs/verification.md) · [Deployment](docs/deploy-openwrp-space.md)
 
-**An open web client for worlds operated by their participants.** Explore three interactive environments in a browser, create a seeded island or connect a local Rust companion to a WRP node you choose. Identity, permissions, assets and shared state stay with the selected domains. Closing the portal leaves the nodes and independent clients running.
+**An open web portal for worlds operated by their participants.** Explore four interactive environments in a browser, create a seeded island or connect a local Rust companion to a WRP node you choose. The `/console` workbench brings account, node, domain, role and receipt boundaries into one replaceable surface. Identity, permissions, assets and shared state stay with the selected domains. Closing the portal leaves the nodes and independent clients running.
 
 **Release status.** A combined download is not published yet. The download page stays unavailable until a controlled preview passes its build and provenance checks. Browser experiences use synthetic data. This alpha does not provide public federation, production key custody or end-to-end encrypted messaging.
 
@@ -43,6 +43,8 @@ Open the loopback address printed by Vite. Choose a world in the directory. A ke
 | Helios outpost | Gather samples and build a beacon | Share positions, hand off samples and build together |
 | Alpine station | Calibrate instruments and return to base | Share observations and recover a pending upload |
 | Pelagos atoll | Generate terrain, restore habitats and export a survey | Join an account-authorized survey, reconcile lost replies and export confirmed actions |
+| Orionis orbital city | Explore a deterministic procedural orbital city and select a sector | A real Orionis DomainInstance supplies entry, items, AI agents and cross-region migration |
+| Runtime workbench | Inspect local capabilities and connection intents | Selected nodes return signed handshakes, domain state and activity receipts |
 | Community and messages | Inspect connection options | Apply consent, contact, room and mailbox rules |
 | Account assets | Inspect device permissions, holdings and pending operations | Issue, transfer, reserve and verify a previous device’s receipt |
 | Studio | Validate and export content manifests | Publication stays under the originating domain's policy |
@@ -64,6 +66,7 @@ pnpm verify:stack
 | Path | Owns |
 | --- | --- |
 | [src/shell](src/shell/) | Navigation, metadata, world directory and account entry |
+| [src/platform](src/platform/) | Replaceable account, node, domain, governance and activity workbench |
 | [src/worlds](src/worlds/), [src/content](src/content/) | Interactive clients, simulation, rendering and authoring |
 | [src/protocol](src/protocol/), [src/security](src/security/) | Companion contracts, origin policy and recovery checks |
 | [src/social](src/social/), [src/assets](src/assets/) | Domain-specific browser workflows |

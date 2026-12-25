@@ -18,7 +18,7 @@ describe('public route contract', () => {
   it('normalizes one route slash and avoids indexing account or device views', () => {
     expect(pageFor('/worlds/')).toEqual(pageFor('/worlds'))
     expect(pageFor('/worlds?query')).toBe(missing)
-    for (const path of ['/community', '/inbox', '/assets', '/account'])
+    for (const path of ['/community', '/inbox', '/assets', '/account', '/console'])
       expect(pageFor(path).index).toBe(false)
   })
 

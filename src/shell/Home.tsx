@@ -56,6 +56,15 @@ export function Home() {
           打开创作空间 <span>↗</span>
         </NavLink>
       </section>
+      <section className="bottom-promo console-promo">
+        <div className="promo-symbol">⌘</div>
+        <div>
+          <span className="eyebrow">ACCOUNT · DOMAINS · GOVERNANCE</span>
+          <h2>用一个工作台管理你的运行边界。</h2>
+          <p>查看节点、域、角色与回执。门户可以替换，账户和世界状态由你选择的运行者保管。</p>
+        </div>
+        <NavLink to="/console" className="primary-button">打开运行工作台 <span>↗</span></NavLink>
+      </section>
     </>
   )
 }
