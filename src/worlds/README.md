@@ -8,6 +8,10 @@
 | [北岭气象站](alpine/ConnectedAlpine.tsx) `/world/alpine` | 依次校准仪器并回到起点 | 通过 `wrp-alpine-companion` 共同观测并向固定副本组上传 | 由 `wrp-alpine-client` 继续读取节点上的结果 |
 | [沧海环礁](pelagos/PelagosExplorer.tsx) `/world/pelagos` | 生成岛屿、修复栖息地、导出调查，或导入经独立摘要复核的 Link 检查点 | 通过 `wrp-account-companion` 用登记设备共同采样与修复。独立 Link 客户端可计算地形和放置副本 | `wrp-account-client` 可继续操作。导出的记录可交给 `wrp-pelagos replay` 重放 |
 
+## 内容清单
+
+四个可玩入口都使用 [`manifest.ts`](manifest.ts) 中的稳定内容清单。每项清单绑定 `DomainId`、生成算法和版本、种子、规则集、内容摘要以及离线检查点。它使不同客户端可以重建同一份初始内容，同时保留权威边界。生成器只负责可复核的内容投影，账户、稀缺资产、AI-NPC 记忆和事件必须由 DomainInstance 返回签名回执。
+
 ## 代码边界
 
 - [PlayableWorld](PlayableWorld.tsx) 在本地任务与已选伴随客户端间切换。本地进度不会自动迁入节点。
