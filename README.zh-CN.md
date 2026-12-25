@@ -1,6 +1,6 @@
 # WRP 官方门户
 
-[English](README.md) · [协议与 Rust 框架](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alpha) · [联合验证](docs/verification.md) · [网站部署](docs/deploy-openwrp-space.md)
+[English](README.md) · [协议与 Rust 框架](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alpha) · [联合验证](docs/verification.md) · [网站部署](docs/deploy-openwrp-space.md) · [工程审查](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/current/architecture/repository-audit-20261225.md)
 
 WRP Platform 是一个可替换的 Web 门户、控制面和世界客户端。你可以直接试玩海岸、雪场、环礁和程序化轨道城，生成并导出一座岛屿，也可以通过本机 Rust 伴随程序连接自己选择的节点。关闭网页后，节点和独立客户端仍能运行。账户、权限、资产及共享状态由对应的域维护。
 

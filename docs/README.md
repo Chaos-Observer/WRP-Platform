@@ -10,3 +10,6 @@
 | Prepare HTTPS, check the deployed bytes or roll back | [Deploy openwrp.space](deploy-openwrp-space.md) |
 
 The independent [WRP runtime](https://github.com/Chaos-Observer/WRP/tree/wrp-v1-alpha) owns authentication, admission and durable state. The browser manages views and user intent.
+
+For the cross-repository ownership map, cleanup record, release boundary and
+remaining blockers, see the WRP [repository audit](https://github.com/Chaos-Observer/WRP/blob/wrp-v1-alpha/docs/current/architecture/repository-audit-20261225.md).
