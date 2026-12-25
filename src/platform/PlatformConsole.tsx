@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import './platform-console.css'
 
-type ConnectionState = '未连接' | '本地已验证' | '待验证'
+type ConnectionState = '未连接' | '意图已记录' | '已验证'
 
 type ConnectionProfile = {
   id: string
@@ -20,23 +20,23 @@ const initialConnections: ConnectionProfile[] = [
     transport: 'QUIC / TLS 1.3',
     endpoint: '由本机客户端提供',
     state: '未连接',
-    detail: '浏览器只能请求短期能力，账户私钥始终留在本机。',
+    detail: '当前预览不会连接本机伴随程序。真实会话需要伴随程序返回经验证的握手。',
   },
   {
     id: 'ipv6',
     name: '公网 IPv6 节点',
     transport: 'WRP-Link / QUIC',
     endpoint: '尚未配置',
-    state: '待验证',
-    detail: '需要节点提供签名的 EndpointDescriptor 与最新检查点。',
+    state: '未连接',
+    detail: '目标连接需验证节点签名的 EndpointDescriptor、身份和最新检查点。当前预览不执行验证。',
   },
   {
     id: 'relay',
     name: '受控中继',
     transport: 'QUIC relay',
     endpoint: '未选择运行者',
-    state: '待验证',
-    detail: '中继只转发加密传输，不拥有账户、资产或世界状态权威。',
+    state: '未连接',
+    detail: '目标中继只转发加密传输，不拥有账户、资产或世界状态权威。当前预览不连接中继。',
   },
 ]
 
@@ -60,40 +60,42 @@ const receipts = [
 ]
 
 function stateClass(state: ConnectionState) {
-  return state === '本地已验证' ? 'console-state verified' : state === '待验证' ? 'console-state pending' : 'console-state idle'
+  return state === '已验证' ? 'console-state verified' : state === '未连接' ? 'console-state idle' : 'console-state pending'
 }
 
 export default function PlatformConsole() {
   const [connections, setConnections] = useState(initialConnections)
   const [endpoint, setEndpoint] = useState('')
-  const [notice, setNotice] = useState('门户处于静态预览模式，所有写入仍需由用户选择的节点签名。')
-  const checkedCount = useMemo(() => connections.filter((item) => item.state === '本地已验证').length, [connections])
+  const [notice, setNotice] = useState('静态预览模式。账户、设备、节点、域、角色和回执均为页面示例数据。')
+  const checkedCount = useMemo(() => connections.filter((item) => item.state === '已验证').length, [connections])
 
-  function requestConnection(id: string) {
+  function recordConnectionIntent(id: string) {
     if (id === 'ipv6' && !endpoint.trim()) {
-      setNotice('请先输入节点的 IPv6 或 WRP EndpointDescriptor。门户不会替你猜测地址。')
+      setNotice('请先输入 IPv6 地址或 EndpointDescriptor。该静态预览不会解析或验证输入内容。')
       return
     }
     setConnections((items) => items.map((item) => item.id === id ? {
       ...item,
       endpoint: id === 'ipv6' ? endpoint.trim() : item.endpoint,
-      state: id === 'companion' ? '本地已验证' : '待验证',
+      state: '意图已记录',
     } : item))
     setNotice(id === 'companion'
-      ? '已建立本地连接意图。真正的账户与世界状态仍由伴随客户端返回回执。'
-      : '已保存连接意图，等待远端节点完成签名握手和检查点验证。')
+      ? '已在当前页面记录本机连接意图。没有建立伴随客户端会话，也没有完成 QUIC/TLS 握手。'
+      : id === 'ipv6'
+        ? '已在当前页面记录 IPv6 连接意图。没有连接节点，也没有验证 EndpointDescriptor、签名或检查点。'
+        : '已在当前页面记录中继连接意图。没有建立中继连接或验证节点身份。')
   }
 
   return <div className="platform-console">
     <section className="page-intro console-intro">
-      <span className="eyebrow">WRP CONTROL PLANE · REPLACEABLE PORTAL</span>
+      <span className="eyebrow">PLATFORM WORKBENCH PREVIEW · REPLACEABLE PORTAL</span>
       <h1>运行工作台</h1>
-      <p>从一个入口管理你的账户、设备、节点、世界域和创作能力。门户只负责发现、呈现和发起能力请求，复制权威仍属于你选择的 WRP 运行者。</p>
+      <p>这是可替换门户中的静态工作台预览。当前账户、设备、节点、世界域、角色和活动信息都是页面示例。此页面没有连接 WRP 节点或执行账户操作。</p>
       <div className="console-notice" role="status"><i />{notice}</div>
     </section>
 
     <section className="console-summary" aria-label="工作台摘要">
-      <div><span className="eyebrow">ACCOUNT</span><strong>did:wrp:local-preview</strong><small>账户实体跨世界保持不变</small></div>
+      <div><span className="eyebrow">ACCOUNT</span><strong>did:wrp:local-preview</strong><small>静态预览标识，不可用于认证</small></div>
       <div><span className="eyebrow">DEVICE</span><strong>未登记到门户</strong><small>设备密钥只由本机客户端管理</small></div>
       <div><span className="eyebrow">CONNECTIONS</span><strong>{checkedCount} / {connections.length} 已验证</strong><small>没有把离线目录算作在线节点</small></div>
       <div><span className="eyebrow">PROTOCOL</span><strong>wrp/1 · candidate</strong><small>规则版本随域检查点演进</small></div>
@@ -102,20 +104,20 @@ export default function PlatformConsole() {
     <div className="console-columns">
       <section className="console-card" id="network">
         <header><div><span className="eyebrow">01 · NETWORK</span><h2>节点与连接</h2></div><span className="console-badge">用户选择运行者</span></header>
-        <p className="console-muted">连接配置只保存在本机浏览器会话。公网 IPv6、QUIC 直连和中继是可组合的路径，不构成中心化登录服务。</p>
+        <p className="console-muted">输入只保存在当前页面状态，不会发起网络连接。公网 IPv6、QUIC 直连和中继是目标路径，当前尚未接入。</p>
         <label className="console-field">公网 IPv6 / EndpointDescriptor
           <input value={endpoint} onChange={(event) => setEndpoint(event.target.value.slice(0, 160))} placeholder="例如 [2001:db8::1]:4433 或 wrp://..." inputMode="url" />
         </label>
         <div className="connection-list">{connections.map((item) => <article className="connection-row" key={item.id}>
           <div className="connection-icon" aria-hidden>{item.id === 'companion' ? '⌂' : item.id === 'ipv6' ? '↔' : '◌'}</div>
           <div className="connection-copy"><strong>{item.name}</strong><span>{item.transport} · {item.endpoint}</span><small>{item.detail}</small></div>
-          <div className="connection-action"><span className={stateClass(item.state)}>{item.state}</span><button className="quiet-button" onClick={() => requestConnection(item.id)}>{item.state === '本地已验证' ? '刷新' : '请求连接'}</button></div>
+          <div className="connection-action"><span className={stateClass(item.state)}>{item.state}</span><button className="quiet-button" onClick={() => recordConnectionIntent(item.id)}>{item.state === '未连接' ? '记录连接意图' : '更新连接意图'}</button></div>
         </article>)}</div>
       </section>
 
       <section className="console-card" id="domains">
         <header><div><span className="eyebrow">02 · DOMAINS</span><h2>账户与世界域</h2></div><NavLink className="text-link" to="/account">账户详情 →</NavLink></header>
-        <p className="console-muted">域是权限与状态的边界。跨域操作必须携带能力、策略版本和来源检查点，门户不会合并不同域的权威。</p>
+        <p className="console-muted">下方域与权限信息为静态示例。目标实现会把域作为独立状态和授权边界，门户不会合并不同域的权威。</p>
         <div className="domain-list">{domains.map((domain) => <article className="domain-row" key={domain.id}><div className="domain-mark">{domain.id === 'account' ? '◇' : domain.id === 'orionis' ? '◎' : '◉'}</div><div><strong>{domain.name}</strong><span>{domain.scope}</span><small>权威 · {domain.authority}　策略 · {domain.policy}</small></div><button className="icon-button" aria-label={`查看${domain.name}`}>↗</button></article>)}</div>
       </section>
     </div>
@@ -123,20 +125,20 @@ export default function PlatformConsole() {
     <div className="console-columns">
       <section className="console-card" id="governance">
         <header><div><span className="eyebrow">03 · GOVERNANCE</span><h2>角色与能力</h2></div><span className="console-badge">最小权限</span></header>
-        <p className="console-muted">角色目录由域维护，能力采用短期、可撤销、带范围的授权。角色名称不是全局权限，必须结合 DomainId 和策略版本解释。</p>
+        <p className="console-muted">下方角色矩阵为静态示例。目标实现由域维护角色目录，并将能力绑定范围、策略版本和撤销状态。</p>
         <div className="role-table" role="table" aria-label="角色与能力矩阵"><div className="role-head" role="row"><span>角色</span><span>可执行范围</span><span>约束</span></div>{roles.map(([role, scope, limit]) => <div className="role-line" role="row" key={role}><strong>{role}</strong><span>{scope}</span><small>{limit}</small></div>)}</div>
       </section>
 
       <section className="console-card" id="activity">
         <header><div><span className="eyebrow">04 · ACTIVITY</span><h2>跨世界活动流</h2></div><NavLink className="text-link" to="/world/orbital-city">打开轨道城 →</NavLink></header>
-        <p className="console-muted">这里只展示本地已知的操作摘要。每一条真正的状态变化都必须由目标域返回签名回执，视觉预测不会写入世界状态。</p>
+        <p className="console-muted">下方回执为静态示例。真实状态变化必须由目标域返回签名回执，视觉预测不会写入世界状态。</p>
         <div className="receipt-list">{receipts.map((receipt) => <article className="receipt-row" key={receipt.id}><span className="receipt-time">{receipt.time}</span><div><strong>{receipt.action}</strong><span>{receipt.domain}</span></div><span className="receipt-result">{receipt.result}<small>{receipt.hash}</small></span></article>)}</div>
       </section>
     </div>
 
     <section className="console-card console-roadmap">
       <header><div><span className="eyebrow">RELEASE BOUNDARY</span><h2>当前版本的诚实边界</h2></div><NavLink className="quiet-button" to="/download">获取受控体验包</NavLink></header>
-      <div className="roadmap-grid"><div><strong>已经可验证</strong><span>本地伴随客户端握手、Rust 世界实例、离线回放、确定性内容清单、门户路由与安全响应头。</span></div><div><strong>仍需公网验收</strong><span>不同运营者的 IPv6/QUIC 互联、真实 DNS 与 HTTPS、端到端加密审计、跨域信任和独立签名发布。</span></div><div><strong>不由门户决定</strong><span>账户控制权、资产归属、世界状态和复制权威。任何门户都可以被替换，数据仍应由 WRP 节点保存和验证。</span></div></div>
+      <div className="roadmap-grid"><div><strong>其他示例已局部验证</strong><span>本机伴随客户端、Rust 世界与资产服务、离线回放、确定性内容清单、门户路由与安全响应头。当前 `/console` 仍为静态预览。</span></div><div><strong>仍需公网验收</strong><span>不同运营者的 IPv6/QUIC 互联、真实 DNS 与 HTTPS、端到端加密审计、跨域信任和独立签名发布。</span></div><div><strong>不由门户决定</strong><span>账户控制权、资产归属、世界状态和复制权威。任何门户都可以被替换，数据仍应由 WRP 节点保存和验证。</span></div></div>
     </section>
   </div>
 }

@@ -5,7 +5,7 @@ The portal is a replaceable client, catalog and control-plane view. A selected n
 The web application is organized into six replaceable surfaces.
 
 - `src/shell/` provides routing, navigation and accessible page metadata.
-- `src/platform/` provides the account, node, domain, governance and activity workbench.
+- `src/platform/` contains a static preview of the account, node, domain, governance and activity workbench.
 - `src/worlds/` provides 3D world clients. Rendering and procedural generation are visual projections of a WRP domain, never a source of authority.
 - `src/assets/`, `src/social/` and `src/content/` provide asset, social and creator surfaces with explicit companion-node boundaries.
 - `src/protocol/` validates the narrow browser-to-companion contract.
